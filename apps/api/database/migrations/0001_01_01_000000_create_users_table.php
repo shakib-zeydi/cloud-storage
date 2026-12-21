@@ -13,11 +13,21 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+
             $table->string('name');
+
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+
             $table->string('password');
+
             $table->rememberToken();
+
+            $table->unsignedBigInteger('quota_bytes')->nullable();
+            $table->unsignedBigInteger('quota_bytes_used')->default(0);
+
+            $table->softDeletes();
+
             $table->timestamps();
         });
 

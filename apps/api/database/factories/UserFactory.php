@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'quota_bytes' => fake()->numberBetween(5368709120, 10737418240), // 5 GB to 10 GB
+            'quota_bytes_used' => 0,
         ];
     }
 
