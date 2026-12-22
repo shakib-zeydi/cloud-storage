@@ -2,7 +2,9 @@
 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
 test('email can be verified', function () {
@@ -35,4 +37,14 @@ test('email is not verified with invalid hash', function () {
     $this->actingAs($user)->get($verificationUrl);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('verified users receive a json response without another verification email', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->postJson('/email/verification-notification')
+        ->assertOk()->assertJsonPath('success', true);
+
+    Notification::assertNotSentTo($user, VerifyEmail::class);
 });
