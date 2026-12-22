@@ -1,15 +1,26 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Vazirmatn } from "next/font/google"
+
+import NextTopLoader from "nextjs-toploader"
+
+import { cn } from "@/lib/utils"
+
+import { Toaster } from "@/components/ui/sonner"
+import { ThemeProvider } from "@/components/theme-provider"
+import { QueryProvider } from "@/components/query-provider"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { Metadata } from "next"
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
+const vazirMatn = Vazirmatn({
+  subsets: ["arabic"],
+  variable: "--font-vazirmatn",
+  display: "swap",
 })
+
+export const metadata: Metadata = {
+  title: "فضای ذخیره سازی ابری",
+  description: "فضای ذخیره سازی ابری مکانی مناسب برای ذخیره فایل های شما",
+}
 
 export default function RootLayout({
   children,
@@ -18,12 +29,30 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fa"
+      dir="rtl"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn("antialiased", vazirMatn.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            {children}
+            <NextTopLoader
+              color="var(--primary)"
+              showSpinner={false}
+              height={3}
+            />
+            <Toaster
+              dir="rtl"
+              richColors={true}
+              closeButton={true}
+              style={{ fontFamily: "Vazirmatn" }}
+              theme="system"
+              position="top-center"
+            />
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
