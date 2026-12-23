@@ -27,3 +27,15 @@ export const registerSchema = z
   })
 
 export type RegisterSchema = z.infer<typeof registerSchema>
+
+export const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("ایمیل معتبر وارد کنید.")),
+  password: z.string().min(1, "رمز عبور را وارد کنید."),
+  remember: z.boolean(),
+})
+
+export type LoginSchema = z.infer<typeof loginSchema>

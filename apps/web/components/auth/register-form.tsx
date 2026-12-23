@@ -1,5 +1,8 @@
 "use client"
 
+import Link from "next/link"
+import { useRouter } from "nextjs-toploader/app"
+
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
@@ -20,12 +23,14 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Spinner } from "./ui/spinner"
+import { Spinner } from "@/components/ui/spinner"
 
 export default function RegisterForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+  const router = useRouter()
+
   const {
     register,
     handleSubmit,
@@ -49,6 +54,7 @@ export default function RegisterForm({
       onSuccess: (response) => {
         reset()
         toast.success(response.message || "ثبت‌نام با موفقیت انجام شد.")
+        router.push("/dashboard")
       },
       onError: (error) => {
         if (
@@ -107,7 +113,6 @@ export default function RegisterForm({
             aria-describedby={errors.name ? "name-error" : undefined}
             type="text"
             autoComplete="name"
-            required
             className="h-10 rounded-xl bg-background px-4"
           />
           <FieldError id="name-error" errors={[errors.name]} />
@@ -122,7 +127,6 @@ export default function RegisterForm({
             type="email"
             autoComplete="email"
             dir="ltr"
-            required
             className="h-10 rounded-xl bg-background px-4 text-left"
           />
           <FieldError id="email-error" errors={[errors.email]} />
@@ -136,8 +140,7 @@ export default function RegisterForm({
             aria-describedby={errors.password ? "password-error" : undefined}
             type="password"
             autoComplete="new-password"
-            minLength={8}
-            required
+            dir="ltr"
             className="h-10 rounded-xl bg-background px-4"
           />
           <FieldError id="password-error" errors={[errors.password]} />
@@ -154,8 +157,8 @@ export default function RegisterForm({
                 : undefined
             }
             type="password"
+            dir="ltr"
             autoComplete="new-password"
-            required
             className="h-10 rounded-xl bg-background px-4"
           />
           <FieldError
@@ -214,7 +217,7 @@ export default function RegisterForm({
             </Button>
           </div>
           <FieldDescription className="px-6 text-center">
-            حساب کاربری دارید؟ <a href="/login">وارد شوید</a>
+            حساب کاربری دارید؟ <Link href="/login">وارد شوید</Link>
           </FieldDescription>
         </Field>
       </FieldGroup>

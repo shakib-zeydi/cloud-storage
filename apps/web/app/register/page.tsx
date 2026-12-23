@@ -3,7 +3,7 @@ import Image from "next/image"
 
 import { Cloud } from "lucide-react"
 
-import RegisterForm from "@/components/register-form"
+import RegisterForm from "@/components/auth/register-form"
 
 export default function RegisterPage() {
   return (
