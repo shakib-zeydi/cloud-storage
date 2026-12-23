@@ -1,4 +1,30 @@
-# Next.js template
+# Web application
+
+## Production deployment
+
+The application requires Node.js 20.9 or newer. From `apps/web`, install the
+locked dependencies, configure the public API origins, and build and start the
+production server:
+
+```sh
+npm ci
+# Set NEXT_PUBLIC_SERVER_URL and NEXT_PUBLIC_API_URL for your deployment.
+npm run build
+npm run start
+```
+
+Use `.env.example` as a starting point for local configuration. In production,
+set both values to the HTTPS origins reachable by users' browsers, without a
+trailing `/api` path. If either is missing, its client falls back to
+`http://localhost:8000`. These values are public and are embedded during
+`npm run build`; changing them requires a new build. Do not put secrets in
+`NEXT_PUBLIC_` variables. Check that no local `.env.local` overrides the
+intended production values.
+
+Run the server behind an HTTPS reverse proxy and configure Laravel's Sanctum
+stateful domains, session cookies and credentialed CORS for the actual frontend
+and API domains. Verify sign-in, Google sign-in, file uploads and downloads
+against the deployed API before directing traffic to the application.
 
 ## API and client libraries
 
