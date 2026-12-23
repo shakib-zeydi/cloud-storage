@@ -7,7 +7,20 @@ import type {
 } from "@/schemas/auth"
 import type { IApiResponse } from "./types"
 
+export interface UpdateProfileValues {
+  name: string
+  email: string
+  password?: string
+  password_confirmation?: string
+  current_password?: string
+}
+
 export const authenticationAPI = {
+  updateProfile: async (values: UpdateProfileValues): Promise<IApiResponse> => {
+    await initializeCsrf()
+    const res = await api.put<IApiResponse>("/user", values)
+    return res.data
+  },
   resendVerification: async (): Promise<IApiResponse> => {
     await initializeCsrf()
     const res = await server.post<IApiResponse>(

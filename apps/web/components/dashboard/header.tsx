@@ -1,4 +1,15 @@
-import { Cloud, Menu, Monitor, Moon, Sun } from "lucide-react"
+import {
+  Menu as MenuIcon,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+  ChevronDown,
+} from "lucide-react"
+import { Menu } from "@base-ui/react/menu"
+import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
+import { authenticationQuery } from "@/services/auth/queries"
 
 import { Button } from "../ui/button"
 
@@ -21,6 +32,8 @@ export default function Header({
   setSidebarCollapsed,
   setThemeMenuOpen,
 }: IProps) {
+  const { data } = useQuery(authenticationQuery.user())
+  const user = data?.data
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur sm:px-7 lg:px-10">
       <div className="flex min-w-0 items-center gap-3">
@@ -35,7 +48,7 @@ export default function Header({
             else setSidebarCollapsed(!sidebarCollapsed)
           }}
         >
-          <Menu />
+          <MenuIcon />
         </Button>
         <div>
           <p className="text-sm font-bold">نمای کلی</p>
@@ -84,17 +97,43 @@ export default function Header({
           )}
         </div>
         <div className="h-8 w-px bg-border" />
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Cloud className="size-5" />
-          </span>
-          <div className="hidden sm:block">
-            <p className="text-xs font-bold">فضای شخصی</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              حساب کاربری
-            </p>
-          </div>
-        </div>
+        <Menu.Root>
+          <Menu.Trigger className="flex max-w-48 items-center gap-2 rounded-xl p-1.5 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <UserRound className="size-5" />
+            </span>
+            <span className="hidden truncate text-sm font-bold sm:block">
+              {user?.name}
+            </span>
+            <ChevronDown className="size-4 text-muted-foreground" />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner sideOffset={8} align="end" className="z-50">
+              <Menu.Popup className="w-72 rounded-2xl border bg-popover p-2 text-popover-foreground shadow-xl outline-none">
+                <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <UserRound className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">{user?.name}</p>
+                    <p
+                      dir="ltr"
+                      className="mt-1 truncate text-xs text-muted-foreground"
+                    >
+                      {user?.email}
+                    </p>
+                  </div>
+                </div>
+                <Menu.Item
+                  render={<Link href="/user-profile" />}
+                  className="mt-1 flex cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-sm outline-none data-highlighted:bg-muted"
+                >
+                  <UserRound className="size-4" /> پروفایل و ویرایش اطلاعات
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
     </header>
   )
