@@ -10,6 +10,31 @@ test('profile requires authentication', function () {
     $this->putJson('/api/v1/user', [])->assertUnauthorized();
 });
 
+test('profile reports storage usage from unrounded bytes', function () {
+    $user = User::factory()->create([
+        'quota_bytes' => 10 * 1024 ** 3,
+        'quota_bytes_used' => 1024 ** 3 / 256,
+    ]);
+
+    $this->actingAs($user)->getJson('/api/v1/user')
+        ->assertOk()
+        ->assertJsonPath('data.quota_bytes', 10 * 1024 ** 3)
+        ->assertJsonPath('data.quota_bytes_used', 4 * 1024 ** 2)
+        ->assertJsonPath('data.quota_gb', '10.00')
+        ->assertJsonPath('data.quota_used_gb', '0.00')
+        ->assertJsonPath('data.quota_percentage', 0.0390625);
+});
+
+test('profile handles an undefined or zero quota', function (?int $quota) {
+    $user = User::factory()->create(['quota_bytes' => $quota]);
+
+    $this->actingAs($user)->getJson('/api/v1/user')
+        ->assertOk()
+        ->assertJsonPath('data.quota_bytes', $quota)
+        ->assertJsonPath('data.quota_gb', $quota === null ? null : '0.00')
+        ->assertJsonPath('data.quota_percentage', null);
+})->with([null, 0]);
+
 test('profile returns formatted jalali dates', function () {
     $user = User::factory()->create([
         'email_verified_at' => '2024-03-20 12:30:00',

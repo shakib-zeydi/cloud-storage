@@ -1,4 +1,5 @@
-import { cn } from "@/lib/utils"
+import { useQuery } from "@tanstack/react-query"
+
 import {
   Cloud,
   FolderOpen,
@@ -7,7 +8,11 @@ import {
   Users,
   X,
 } from "lucide-react"
-import { Button } from "../ui/button"
+
+import { cn, formatStorageSize } from "@/lib/utils"
+import { authenticationQuery } from "@/services/auth/queries"
+
+import { Button } from "@/components/ui/button"
 
 interface IProps {
   sidebarOpen: boolean
@@ -26,6 +31,9 @@ export default function Sidebar({
   setSidebarOpen,
   sidebarCollapsed,
 }: IProps) {
+  const { data } = useQuery(authenticationQuery.user())
+  const user = data?.data
+
   return (
     <>
       {sidebarOpen && (
@@ -133,13 +141,24 @@ export default function Sidebar({
             <div className="mb-3 flex items-center gap-2 text-sm font-bold">
               <HardDrive className="size-4 text-primary" /> فضای ذخیره‌سازی
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-primary/10">
-              <div className="h-full w-[48%] rounded-full bg-primary" />
+            <div
+              className="h-1.5 overflow-hidden rounded-full bg-primary/10"
+              role="progressbar"
+              aria-label="فضای مصرف‌شده"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={user?.quota_percentage ?? undefined}
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${user?.quota_percentage ?? 0}%` }}
+              />
             </div>
             <p className="mt-3 text-xs leading-6 text-muted-foreground">
-              ۱۲ از ۲۵ گیگابایت استفاده شده
+              {user?.quota_bytes != null
+                ? `${formatStorageSize(user.quota_bytes_used)} از ${formatStorageSize(user.quota_bytes)} فضای شما استفاده شده است.`
+                : "سهمیه فضای ذخیره‌سازی مشخص نشده است."}
             </p>
-            <p className="text-[10px] text-muted-foreground">آمار نمونه</p>
           </div>
         </div>
       </aside>

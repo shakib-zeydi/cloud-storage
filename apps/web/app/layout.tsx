@@ -1,5 +1,3 @@
-import { Vazirmatn } from "next/font/google"
-
 import NextTopLoader from "nextjs-toploader"
 
 import { cn } from "@/lib/utils"
@@ -10,12 +8,6 @@ import { QueryProvider } from "@/components/query-provider"
 
 import "./globals.css"
 import { Metadata } from "next"
-
-const vazirMatn = Vazirmatn({
-  subsets: ["arabic"],
-  variable: "--font-vazirmatn",
-  display: "swap",
-})
 
 export const metadata: Metadata = {
   title: "فضای ذخیره سازی ابری",
@@ -32,7 +24,7 @@ export default function RootLayout({
       lang="fa"
       dir="rtl"
       suppressHydrationWarning
-      className={cn("antialiased", vazirMatn.variable)}
+      className={cn("antialiased")}
     >
       <body>
         <ThemeProvider>

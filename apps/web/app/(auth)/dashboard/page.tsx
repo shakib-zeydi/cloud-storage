@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useTheme } from "next-themes"
+import { useQuery } from "@tanstack/react-query"
 import {
   ArrowDownLeft,
   Cloud,
@@ -18,23 +19,24 @@ import {
 } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import { cn, formatStorageSize } from "@/lib/utils"
 import Sidebar from "@/components/dashboard/sidebar"
 import Header from "@/components/dashboard/header"
+import { authenticationQuery } from "@/services/auth/queries"
 
 const categories = [
   {
     label: "تصاویر",
-    count: "۱۲۸ فایل",
-    size: "۴.۸ گیگابایت",
+    count: "0 فایل",
+    size: "0 گیگابایت",
     icon: Image,
     color: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
     dot: "bg-blue-500",
   },
   {
     label: "اسناد",
-    count: "۸۶ فایل",
-    size: "۲.۴ گیگابایت",
+    count: "0 فایل",
+    size: "0 گیگابایت",
     icon: FileText,
     color:
       "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
@@ -42,8 +44,8 @@ const categories = [
   },
   {
     label: "ویدیوها",
-    count: "۲۴ فایل",
-    size: "۳.۲ گیگابایت",
+    count: "0 فایل",
+    size: "0 گیگابایت",
     icon: Film,
     color:
       "bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300",
@@ -51,8 +53,8 @@ const categories = [
   },
   {
     label: "صداها",
-    count: "۴۲ فایل",
-    size: "۱.۶ گیگابایت",
+    count: "0 فایل",
+    size: "0 گیگابایت",
     icon: Music2,
     color:
       "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
@@ -90,6 +92,9 @@ const files = [
 ]
 
 export default function DashboardPage() {
+  const { data } = useQuery(authenticationQuery.user())
+  const user = data?.data
+  const quotaPercentage = user?.quota_percentage ?? 0
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [search, setSearch] = useState("")
@@ -300,11 +305,15 @@ export default function DashboardPage() {
                   className="relative mx-auto my-7 flex size-40 items-center justify-center rounded-full"
                   style={{
                     background:
-                      "conic-gradient(var(--primary) 0 48%, var(--muted) 48% 100%)",
+                      `conic-gradient(var(--primary) 0 ${quotaPercentage}%, var(--muted) ${quotaPercentage}% 100%)`,
                   }}
                 >
                   <div className="flex size-32 flex-col items-center justify-center rounded-full bg-card">
-                    <span className="text-3xl font-bold">۴۸٪</span>
+                    <span className="text-3xl font-bold">
+                      {user?.quota_percentage == null
+                        ? "—"
+                        : `${new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 }).format(quotaPercentage)}٪`}
+                    </span>
                     <span className="mt-1 text-xs text-muted-foreground">
                       استفاده شده
                     </span>
@@ -314,9 +323,16 @@ export default function DashboardPage() {
                   <span className="text-muted-foreground">
                     فضای استفاده شده
                   </span>
-                  <span className="font-bold">۱۲ از ۲۵ گیگابایت</span>
+                  <span className="font-bold">
+                    {user?.quota_bytes != null
+                      ? `${formatStorageSize(user.quota_bytes_used)} از ${formatStorageSize(user.quota_bytes)}`
+                      : "سهمیه مشخص نشده است"}
+                  </span>
                 </div>
                 <div className="mt-5 space-y-3 border-t pt-5">
+                  <p className="text-xs text-muted-foreground">
+                    دسته‌بندی‌ها نمونه هستند
+                  </p>
                   {categories.map(({ label, size, dot }) => (
                     <div
                       key={label}

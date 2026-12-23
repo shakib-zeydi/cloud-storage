@@ -1,15 +1,19 @@
+import Link from "next/link"
+
 import {
-  Menu as MenuIcon,
   Monitor,
   Moon,
   Sun,
   UserRound,
   ChevronDown,
+  PanelRightOpenIcon,
+  PanelRightCloseIcon,
 } from "lucide-react"
+
 import { Menu } from "@base-ui/react/menu"
 import { useQuery } from "@tanstack/react-query"
-import Link from "next/link"
 import { authenticationQuery } from "@/services/auth/queries"
+import { cn } from "@/lib/utils"
 
 import { Button } from "../ui/button"
 
@@ -21,6 +25,32 @@ interface IProps {
   setSidebarOpen: (state: boolean) => void
   setSidebarCollapsed: (state: boolean) => void
   setThemeMenuOpen: (state: boolean) => void
+}
+
+function SidebarToggleIcon({ expanded }: { expanded: boolean }) {
+  const iconClass =
+    "absolute size-4 transition-all duration-300 motion-reduce:transition-none"
+
+  return (
+    <span className="relative block size-4" aria-hidden="true">
+      <PanelRightOpenIcon
+        className={cn(
+          iconClass,
+          expanded
+            ? "scale-75 rotate-90 opacity-0"
+            : "scale-100 rotate-0 opacity-100"
+        )}
+      />
+      <PanelRightCloseIcon
+        className={cn(
+          iconClass,
+          expanded
+            ? "scale-100 rotate-0 opacity-100"
+            : "scale-75 -rotate-90 opacity-0"
+        )}
+      />
+    </span>
+  )
 }
 
 export default function Header({
@@ -48,7 +78,12 @@ export default function Header({
             else setSidebarCollapsed(!sidebarCollapsed)
           }}
         >
-          <MenuIcon />
+          <span className="lg:hidden">
+            <SidebarToggleIcon expanded={sidebarOpen} />
+          </span>
+          <span className="hidden lg:block">
+            <SidebarToggleIcon expanded={!sidebarCollapsed} />
+          </span>
         </Button>
         <div>
           <p className="text-sm font-bold">نمای کلی</p>
