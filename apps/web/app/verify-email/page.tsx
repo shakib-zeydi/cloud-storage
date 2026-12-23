@@ -8,6 +8,7 @@ import { redirect } from "next/navigation"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { useAuthRefetchError } from "@/components/auth/use-auth-refetch-error"
 import { Spinner } from "@/components/ui/spinner"
 import {
   authenticationMutation,
@@ -15,20 +16,27 @@ import {
 } from "@/services/auth/queries"
 
 export default function VerifyEmailPage() {
-  const { data, error, isError, isFetching, refetch } = useQuery(
-    authenticationQuery.user()
-  )
+  const {
+    data,
+    error,
+    errorUpdatedAt,
+    isError,
+    isPending,
+    isRefetchError,
+    refetch,
+  } = useQuery(authenticationQuery.user())
+  useAuthRefetchError({ error, errorUpdatedAt, isRefetchError })
   const mutation = useMutation(authenticationMutation.resendVerification())
 
   if (axios.isAxiosError(error) && error.response?.status === 401) {
     redirect("/login")
   }
 
-  if (isError) {
+  if (isError && !data) {
     return <div>امکان بررسی وضعیت ورود وجود ندارد.</div>
   }
 
-  if (isFetching || !data) {
+  if (isPending || !data) {
     return <div>در حال بررسی...</div>
   }
 

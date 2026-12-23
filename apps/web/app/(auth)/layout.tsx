@@ -5,15 +5,17 @@ import { useQuery } from "@tanstack/react-query"
 import { redirect } from "next/navigation"
 
 import { authenticationQuery } from "@/services/auth/queries"
+import { AuthLoading } from "@/components/auth/auth-loading"
+import { useAuthRefetchError } from "@/components/auth/use-auth-refetch-error"
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const { data, error, isError, isFetching } = useQuery(
-    authenticationQuery.user()
-  )
+  const { data, error, errorUpdatedAt, isError, isPending, isRefetchError } =
+    useQuery(authenticationQuery.user())
+  useAuthRefetchError({ error, errorUpdatedAt, isRefetchError })
 
   const isUnauthenticated =
     axios.isAxiosError(error) && error.response?.status === 401
@@ -22,12 +24,12 @@ export default function AuthLayout({
     redirect("/login")
   }
 
-  if (isError) {
+  if (isError && !data) {
     return <div>امکان بررسی وضعیت ورود وجود ندارد.</div>
   }
 
-  if (isFetching) {
-    return <div>در حال بررسی...</div>
+  if (isPending) {
+    return <AuthLoading />
   }
 
   if (!data?.data) {

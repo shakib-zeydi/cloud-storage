@@ -24,8 +24,7 @@ export const authenticationQuery = {
       queryKey: ["auth", "user"],
       queryFn: authenticationAPI.getUser,
       retry: false,
-      staleTime: 0,
-      refetchOnMount: "always",
+      staleTime: 60 * 1000,
       networkMode: "always",
     }),
 }

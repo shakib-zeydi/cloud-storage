@@ -1,0 +1,148 @@
+import { cn } from "@/lib/utils"
+import {
+  Cloud,
+  FolderOpen,
+  HardDrive,
+  LayoutDashboard,
+  Users,
+  X,
+} from "lucide-react"
+import { Button } from "../ui/button"
+
+interface IProps {
+  sidebarOpen: boolean
+  setSidebarOpen: (state: boolean) => void
+  sidebarCollapsed: boolean
+}
+
+const navigation = [
+  { label: "نمای کلی", icon: LayoutDashboard, active: true },
+  { label: "فایل‌های من", icon: FolderOpen },
+  { label: "اشتراک‌گذاری شده", icon: Users },
+]
+
+export default function Sidebar({
+  sidebarOpen,
+  setSidebarOpen,
+  sidebarCollapsed,
+}: IProps) {
+  return (
+    <>
+      {sidebarOpen && (
+        <button
+          aria-label="بستن منو"
+          className="fixed inset-0 z-30 bg-slate-950/45 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside
+        id="dashboard-sidebar"
+        className={cn(
+          "fixed inset-y-0 right-0 z-40 flex w-64 flex-col border-l bg-card transition-all duration-300 lg:translate-x-0",
+          sidebarOpen ? "translate-x-0" : "translate-x-full",
+          sidebarCollapsed && "lg:w-20"
+        )}
+      >
+        <div
+          className={cn(
+            "flex h-20 items-center gap-3 border-b px-6",
+            sidebarCollapsed && "lg:justify-center lg:px-2"
+          )}
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+            <Cloud className="size-6" />
+          </span>
+          <div className={cn("min-w-0", sidebarCollapsed && "lg:hidden")}>
+            <div className="font-bold">فضای ابری</div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">
+              همیشه همراه شما
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mr-auto lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="بستن منو"
+          >
+            <X />
+          </Button>
+        </div>
+        <div
+          className={cn(
+            "flex flex-1 flex-col overflow-y-auto px-3 py-7",
+            sidebarCollapsed && "lg:overflow-visible"
+          )}
+        >
+          <p
+            className={cn(
+              "px-4 pb-3 text-[11px] font-semibold text-muted-foreground",
+              sidebarCollapsed && "lg:hidden"
+            )}
+          >
+            فضای کاری
+          </p>
+          <nav aria-label="منوی اصلی" className="space-y-1">
+            {navigation.map(({ label, icon: Icon, active }) => (
+              <div
+                key={label}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                tabIndex={sidebarCollapsed ? 0 : undefined}
+                className={cn(
+                  "group relative flex h-11 items-center gap-3 rounded-xl px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground/70",
+                  sidebarCollapsed && "lg:justify-center lg:px-0"
+                )}
+              >
+                <Icon className="size-4.5 shrink-0" />
+                <span className={cn(sidebarCollapsed && "lg:hidden")}>
+                  {label}
+                </span>
+                {!active && (
+                  <span
+                    className={cn(
+                      "mr-auto text-[10px]",
+                      sidebarCollapsed && "lg:hidden"
+                    )}
+                  >
+                    به‌زودی
+                  </span>
+                )}
+                {sidebarCollapsed && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-full z-50 mr-5 hidden -translate-y-1/2 rounded-lg border bg-popover px-3 py-2 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
+                  >
+                    {label}
+                    <span className="absolute top-1/2 -right-1 size-2 -translate-y-1/2 rotate-45 border-t border-r bg-popover" />
+                  </span>
+                )}
+              </div>
+            ))}
+          </nav>
+          <div
+            className={cn(
+              "mt-auto rounded-2xl bg-primary/5 p-4",
+              sidebarCollapsed && "lg:hidden"
+            )}
+          >
+            <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+              <HardDrive className="size-4 text-primary" /> فضای ذخیره‌سازی
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-primary/10">
+              <div className="h-full w-[48%] rounded-full bg-primary" />
+            </div>
+            <p className="mt-3 text-xs leading-6 text-muted-foreground">
+              ۱۲ از ۲۵ گیگابایت استفاده شده
+            </p>
+            <p className="text-[10px] text-muted-foreground">آمار نمونه</p>
+          </div>
+        </div>
+      </aside>
+    </>
+  )
+}

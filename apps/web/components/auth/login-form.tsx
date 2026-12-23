@@ -53,7 +53,7 @@ export default function LoginForm({
         toast.success(response.message || "ورود با موفقیت انجام شد.")
         await queryClient.invalidateQueries({ queryKey: ["auth", "user"] })
         try {
-          const user = await queryClient.fetchQuery(authenticationQuery.user())
+          const user = await queryClient.query(authenticationQuery.user())
           router.push(
             user.data?.email_verified_at ? "/dashboard" : "/verify-email"
           )
