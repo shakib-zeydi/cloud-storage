@@ -12,6 +12,9 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->count(10)->create();
+        $users = User::factory()->count(10)->create();
+
+        $this->callWith(FolderSeeder::class, ['users' => $users]);
+        $this->callWith(FileSeeder::class, ['users' => $users]);
     }
 }

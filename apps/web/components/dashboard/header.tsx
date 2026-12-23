@@ -6,18 +6,22 @@ import {
   Sun,
   UserRound,
   ChevronDown,
+  LogOut,
   PanelRightOpenIcon,
   PanelRightCloseIcon,
 } from "lucide-react"
 
 import { Menu } from "@base-ui/react/menu"
-import { useQuery } from "@tanstack/react-query"
-import { authenticationQuery } from "@/services/auth/queries"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { authenticationMutation, authenticationQuery } from "@/services/auth/queries"
 import { cn } from "@/lib/utils"
 
 import { Button } from "../ui/button"
 
 interface IProps {
+  title?: string
+  subtitle?: string
   sidebarOpen: boolean
   sidebarCollapsed: boolean
   themeMenuOpen: boolean
@@ -54,6 +58,8 @@ function SidebarToggleIcon({ expanded }: { expanded: boolean }) {
 }
 
 export default function Header({
+  title = "نمای کلی",
+  subtitle = "فضای شخصی شما، در یک نگاه",
   sidebarOpen,
   sidebarCollapsed,
   themeMenuOpen,
@@ -63,6 +69,8 @@ export default function Header({
   setThemeMenuOpen,
 }: IProps) {
   const { data } = useQuery(authenticationQuery.user())
+  const queryClient = useQueryClient()
+  const logout = useMutation(authenticationMutation.logout())
   const user = data?.data
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur sm:px-7 lg:px-10">
@@ -86,9 +94,9 @@ export default function Header({
           </span>
         </Button>
         <div>
-          <p className="text-sm font-bold">نمای کلی</p>
+          <p className="text-sm font-bold">{title}</p>
           <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
-            فضای شخصی شما، در یک نگاه
+            {subtitle}
           </p>
         </div>
       </div>
@@ -164,6 +172,21 @@ export default function Header({
                   className="mt-1 flex cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-sm outline-none data-highlighted:bg-muted"
                 >
                   <UserRound className="size-4" /> پروفایل و ویرایش اطلاعات
+                </Menu.Item>
+                <Menu.Item
+                  disabled={logout.isPending}
+                  onClick={() => {
+                    logout.mutate(undefined, {
+                      onSuccess: () => {
+                        queryClient.clear()
+                        window.location.replace("/login")
+                      },
+                      onError: () => toast.error("خروج انجام نشد. لطفاً دوباره تلاش کنید."),
+                    })
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-sm text-destructive outline-none data-highlighted:bg-muted data-disabled:opacity-50"
+                >
+                  <LogOut className="size-4" /> خروج از حساب کاربری
                 </Menu.Item>
               </Menu.Popup>
             </Menu.Positioner>

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('folders')->restrictOnDelete();
 
-            $table->string('name');
+            $table->string('name')->unique();
             $table->index(['user_id', 'parent_id']);
 
             $table->softDeletes();

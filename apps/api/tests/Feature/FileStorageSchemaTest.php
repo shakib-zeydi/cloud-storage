@@ -3,6 +3,7 @@
 use App\Models\File;
 use App\Models\Folder;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 
 it('associates a file with one folder and allows files in the root', function () {
     $user = User::factory()->create();
@@ -15,10 +16,9 @@ it('associates a file with one folder and allows files in the root', function ()
     expect($rootFile->folder)->toBeNull();
 });
 
-it('allows different users to create folders with the same name', function () {
-    $firstFolder = Folder::factory()->create(['name' => 'Documents']);
-    $secondFolder = Folder::factory()->create(['name' => 'Documents']);
+it('rejects duplicate folder names across users', function () {
+    Folder::factory()->create(['name' => 'Documents']);
 
-    expect($firstFolder->user_id)->not->toBe($secondFolder->user_id);
-    expect($secondFolder->name)->toBe('Documents');
+    expect(fn () => Folder::factory()->create(['name' => 'Documents']))
+        ->toThrow(QueryException::class);
 });

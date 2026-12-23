@@ -21,7 +21,9 @@ class FolderFactory extends Factory
         return [
             'user_id' => User::factory(),
             'parent_id' => null,
-            'name' => fake()->unique()->name(),
+            'name' => fake('en_US')->unique()->lexify(fake('fa_IR')->randomElement([
+                'اسناد', 'تصاویر', 'پروژه', 'آرشیو', 'گزارش', 'شخصی',
+            ]).'-????????????'),
         ];
     }
 }

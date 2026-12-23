@@ -14,6 +14,8 @@ export const authenticationMutation = {
     mutationOptions({
       mutationFn: authenticationAPI.loginUser,
     }),
+  logout: () =>
+    mutationOptions({ mutationFn: authenticationAPI.logoutUser }),
   register: () =>
     mutationOptions({
       mutationFn: authenticationAPI.registerUser,

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -33,6 +34,20 @@ export default function LoginForm({
 }: React.ComponentProps<"form">) {
   const router = useRouter()
   const queryClient = useQueryClient()
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const error = url.searchParams.get("google_error")
+    if (error) {
+      toast.error(
+        error === "account"
+          ? "این ایمیل به حساب دیگری متصل است. با روش قبلی وارد شوید."
+          : "ورود با گوگل انجام نشد. لطفاً دوباره تلاش کنید."
+      )
+      url.searchParams.delete("google_error")
+      window.history.replaceState(null, "", url.toString())
+    }
+  }, [])
 
   const {
     register,
@@ -157,7 +172,12 @@ export default function LoginForm({
         <FieldSeparator>یا</FieldSeparator>
         <Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Button variant="outline" type="button" className="h-10 rounded-xl">
+            <Button
+              variant="outline"
+              disabled={true}
+              type="button"
+              className="h-10 rounded-xl"
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -166,7 +186,16 @@ export default function LoginForm({
               </svg>
               ورود با گیت‌هاب
             </Button>
-            <Button variant="outline" type="button" className="h-10 rounded-xl">
+            <Button
+              variant="outline"
+              type="button"
+              className="h-10 rounded-xl"
+              onClick={() => {
+                router.push(
+                  `${process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000"}/auth/google/redirect`
+                )
+              }}
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="#4285F4"

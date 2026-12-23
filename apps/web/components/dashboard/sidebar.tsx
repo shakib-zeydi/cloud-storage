@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 import {
   Cloud,
@@ -21,8 +23,8 @@ interface IProps {
 }
 
 const navigation = [
-  { label: "نمای کلی", icon: LayoutDashboard, active: true },
-  { label: "فایل‌های من", icon: FolderOpen },
+  { label: "نمای کلی", icon: LayoutDashboard, href: "/dashboard" },
+  { label: "فایل‌های من", icon: FolderOpen, href: "/files" },
   { label: "اشتراک‌گذاری شده", icon: Users },
 ]
 
@@ -33,6 +35,7 @@ export default function Sidebar({
 }: IProps) {
   const { data } = useQuery(authenticationQuery.user())
   const user = data?.data
+  const pathname = usePathname()
 
   return (
     <>
@@ -92,45 +95,64 @@ export default function Sidebar({
             فضای کاری
           </p>
           <nav aria-label="منوی اصلی" className="space-y-1">
-            {navigation.map(({ label, icon: Icon, active }) => (
-              <div
-                key={label}
-                aria-label={label}
-                aria-current={active ? "page" : undefined}
-                tabIndex={sidebarCollapsed ? 0 : undefined}
-                className={cn(
-                  "group relative flex h-11 items-center gap-3 rounded-xl px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground/70",
-                  sidebarCollapsed && "lg:justify-center lg:px-0"
-                )}
-              >
-                <Icon className="size-4.5 shrink-0" />
-                <span className={cn(sidebarCollapsed && "lg:hidden")}>
-                  {label}
-                </span>
-                {!active && (
-                  <span
-                    className={cn(
-                      "mr-auto text-[10px]",
-                      sidebarCollapsed && "lg:hidden"
-                    )}
-                  >
-                    به‌زودی
-                  </span>
-                )}
-                {sidebarCollapsed && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 right-full z-50 mr-5 hidden -translate-y-1/2 rounded-lg border bg-popover px-3 py-2 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
-                  >
+            {navigation.map(({ label, icon: Icon, href }) => {
+              const active = href === pathname
+              const content = (
+                <>
+                  <Icon className="size-4.5 shrink-0" />
+                  <span className={cn(sidebarCollapsed && "lg:hidden")}>
                     {label}
-                    <span className="absolute top-1/2 -right-1 size-2 -translate-y-1/2 rotate-45 border-t border-r bg-popover" />
                   </span>
-                )}
-              </div>
-            ))}
+                  {!href && (
+                    <span
+                      className={cn(
+                        "mr-auto text-[10px]",
+                        sidebarCollapsed && "lg:hidden"
+                      )}
+                    >
+                      به‌زودی
+                    </span>
+                  )}
+                  {sidebarCollapsed && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 right-full z-50 mr-5 hidden -translate-y-1/2 rounded-lg border bg-popover px-3 py-2 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 lg:block"
+                    >
+                      {label}
+                    </span>
+                  )}
+                </>
+              )
+              const className = cn(
+                "group relative flex h-11 items-center gap-3 rounded-xl px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground/70",
+                href && !active && "hover:bg-muted hover:text-foreground",
+                sidebarCollapsed && "lg:justify-center lg:px-0"
+              )
+              return href ? (
+                <Link
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setSidebarOpen(false)}
+                  className={className}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div
+                  key={label}
+                  aria-label={label}
+                  tabIndex={sidebarCollapsed ? 0 : undefined}
+                  className={className}
+                >
+                  {content}
+                </div>
+              )
+            })}
           </nav>
           <div
             className={cn(

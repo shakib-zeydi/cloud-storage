@@ -31,7 +31,7 @@ class RegisteredUserController extends ApiController
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->string('password')),
-            'quota_bytes' => 10 * 1024 ** 3, // 10 GB
+            'quota_bytes' => 5 * 1024 ** 3, // 5 GB
         ]);
 
         event(new Registered($user));

@@ -60,6 +60,19 @@ return [
             'report' => false,
         ],
 
+        'ftp' => [
+            'driver' => 'ftp',
+            'host' => env('FTP_HOST', ''),
+            'username' => env('FTP_USERNAME', ''),
+            'password' => env('FTP_PASSWORD', ''),
+
+            'port' => (int) env('FTP_PORT', 21),
+            'root' => env('FTP_ROOT', ''),
+            'passive' => env('FTP_PASSIVE', true),
+            'ssl' => env('FTP_SSL', false),
+            'timeout' => (int) env('FTP_TIMEOUT', 90),
+        ],
+
     ],
 
     /*

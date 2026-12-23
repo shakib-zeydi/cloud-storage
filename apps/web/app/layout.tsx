@@ -39,7 +39,7 @@ export default function RootLayout({
               dir="rtl"
               richColors={true}
               closeButton={true}
-              style={{ fontFamily: "Vazirmatn" }}
+              style={{ fontFamily: "Vazirmatn FD" }}
               theme="system"
               position="top-center"
             />

@@ -1,0 +1,182 @@
+.backdrop {
+  transition: opacity 220ms ease;
+}
+
+.popup {
+  transition:
+    opacity 220ms ease,
+    scale 220ms ease;
+}
+
+.backdrop:not([data-ending-style]) {
+  animation: backdrop-enter 240ms ease both;
+}
+
+.popup:not([data-ending-style]) {
+  animation: popup-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.backdrop[data-ending-style],
+.popup[data-ending-style] {
+  opacity: 0;
+}
+
+.popup[data-ending-style] {
+  scale: 0.97;
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popup-enter {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .popup,
+  .backdrop:not([data-ending-style]),
+  .popup:not([data-ending-style]) {
+    animation: none;
+    transition: none;
+  }
+}
+
+.uploader {
+  --uppy-font-family: "Vazirmatn FD", sans-serif;
+  --uppy-color-primary: var(--primary);
+  --uppy-color-primary-hover: color-mix(
+    in oklch,
+    var(--primary),
+    var(--foreground) 12%
+  );
+}
+
+.uploader :global(.uppy-Root),
+.uploader :global(.uppy-Root button),
+.uploader :global(.uppy-Root input) {
+  font-family: var(--uppy-font-family);
+}
+
+.uploader :global(.uppy-Dashboard-inner),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-inner) {
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+}
+
+.uploader :global(.uppy-Dashboard-innerWrap) {
+  border-radius: inherit;
+}
+
+.uploader
+  :global([data-uppy-drag-drop-supported="true"] .uppy-Dashboard-AddFiles),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-AddFiles) {
+  margin: 0.75rem;
+  height: calc(100% - 1.5rem);
+  border: 1.5px dashed color-mix(in oklch, var(--primary), transparent 60%);
+  border-radius: 1rem;
+  background: color-mix(in oklch, var(--primary), var(--card) 96%);
+}
+
+.uploader :global(.uppy-Dashboard-AddFiles)::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  margin-bottom: 0.875rem;
+  background-color: var(--primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 13v8'/%3E%3Cpath d='m16 16-4-4-4 4'/%3E%3Cpath d='M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.uploader :global(.uppy-Dashboard-AddFiles-title),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-AddFiles-title) {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 2;
+}
+
+.uploader :global(.uppy-Dashboard-note),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-note) {
+  color: var(--muted-foreground);
+  line-height: 1.8;
+}
+
+.uploader :global(.uppy-Dashboard-browse),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-browse),
+.uploader :global(.uppy-DashboardContent-addMore),
+.uploader :global([data-uppy-theme="dark"] .uppy-DashboardContent-addMore) {
+  color: var(--primary);
+}
+
+.uploader :global(.uppy-DashboardContent-bar),
+.uploader :global([data-uppy-theme="dark"] .uppy-DashboardContent-bar),
+.uploader :global(.uppy-StatusBar),
+.uploader :global([data-uppy-theme="dark"] .uppy-StatusBar) {
+  color: var(--foreground);
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.uploader :global(.uppy-StatusBar.is-waiting),
+.uploader :global([data-uppy-theme="dark"] .uppy-StatusBar.is-waiting) {
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.uploader :global(.uppy-StatusBar-progress) {
+  background-color: var(--primary);
+}
+
+.uploader :global(.uppy-StatusBar.is-waiting .uppy-StatusBar-actionBtn--upload),
+.uploader
+  :global(
+    [data-uppy-theme="dark"]
+      .uppy-StatusBar.is-waiting
+      .uppy-StatusBar-actionBtn--upload
+  ) {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  border-radius: 0.75rem;
+}
+
+.uploader
+  :global(.uppy-StatusBar.is-waiting .uppy-StatusBar-actionBtn--upload:hover),
+.uploader
+  :global(
+    [data-uppy-theme="dark"]
+      .uppy-StatusBar.is-waiting
+      .uppy-StatusBar-actionBtn--upload:hover
+  ) {
+  background-color: var(--uppy-color-primary-hover);
+}
+
+.uploader :global(.uppy-StatusBar-actionBtn--uploadNewlyAdded),
+.uploader :global(.uppy-DashboardContent-title) {
+  color: var(--foreground);
+}
+
+.uploader :global(.uppy-Dashboard-Item-name),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-Item-name),
+.uploader :global(.uppy-StatusBar-statusPrimary),
+.uploader :global([data-uppy-theme="dark"] .uppy-StatusBar-statusPrimary) {
+  color: var(--foreground);
+}
+
+.uploader :global(.uppy-Dashboard-Item-status),
+.uploader :global([data-uppy-theme="dark"] .uppy-Dashboard-Item-status),
+.uploader :global(.uppy-StatusBar-statusSecondary),
+.uploader :global([data-uppy-theme="dark"] .uppy-StatusBar-statusSecondary) {
+  color: var(--muted-foreground);
+}

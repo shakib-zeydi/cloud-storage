@@ -18,13 +18,20 @@ class FileFactory extends Factory
      */
     public function definition(): array
     {
+        $fileType = fake('fa_IR')->randomElement([
+            ['name' => 'گزارش پروژه.pdf', 'extension' => 'pdf', 'mime_type' => 'application/pdf'],
+            ['name' => 'یادداشت.txt', 'extension' => 'txt', 'mime_type' => 'text/plain'],
+            ['name' => 'تصویر نمونه.jpg', 'extension' => 'jpg', 'mime_type' => 'image/jpeg'],
+            ['name' => 'جدول اطلاعات.csv', 'extension' => 'csv', 'mime_type' => 'text/csv'],
+        ]);
+
         return [
             'user_id' => User::factory(),
-            'name' => fake()->name(),
+            'name' => $fileType['name'],
             'path' => 'files/'.fake()->uuid(),
-            'extension' => fake()->fileExtension(),
-            'mime_type' => 'application/octet-stream',
-            'size' => fake()->numberBetween(1000000, 10737418240), // 1 MB to 10 GB
+            'extension' => $fileType['extension'],
+            'mime_type' => $fileType['mime_type'],
+            'size' => fake()->numberBetween(1024, 10 * 1024 ** 2),
         ];
     }
 }

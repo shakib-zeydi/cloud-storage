@@ -25,12 +25,12 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name' => fake('fa_IR')->name(),
+            'email' => fake('en_US')->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'quota_bytes' => fake()->numberBetween(5368709120, 10737418240), // 5 GB to 10 GB
+            'quota_bytes' => 5 * 1024 ** 3,
             'quota_bytes_used' => 0,
         ];
     }

@@ -7,9 +7,9 @@ import {
   ArrowDownLeft,
   Cloud,
   FileImage,
+  File,
   FileText,
   Film,
-  Folder,
   HardDrive,
   Image,
   Music2,
@@ -23,84 +23,88 @@ import { cn, formatStorageSize } from "@/lib/utils"
 import Sidebar from "@/components/dashboard/sidebar"
 import Header from "@/components/dashboard/header"
 import { authenticationQuery } from "@/services/auth/queries"
+import { api } from "@/lib/api-client"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+
+type CategoryKey = "images" | "documents" | "videos" | "audio" | "other"
+type RecentFile = {
+  id: number
+  name: string
+  mime_type: string | null
+  extension: string | null
+  size: number
+  created_at: string
+}
+type DashboardData = {
+  categories: Record<CategoryKey, { count: number; size: number }>
+  trash_size: number
+  recent_files: RecentFile[]
+}
 
 const categories = [
   {
+    key: "images",
     label: "تصاویر",
-    count: "0 فایل",
-    size: "0 گیگابایت",
     icon: Image,
     color: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
     dot: "bg-blue-500",
   },
   {
+    key: "documents",
     label: "اسناد",
-    count: "0 فایل",
-    size: "0 گیگابایت",
     icon: FileText,
     color:
       "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
     dot: "bg-violet-500",
   },
   {
+    key: "videos",
     label: "ویدیوها",
-    count: "0 فایل",
-    size: "0 گیگابایت",
     icon: Film,
     color:
       "bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300",
     dot: "bg-orange-500",
   },
   {
+    key: "audio",
     label: "صداها",
-    count: "0 فایل",
-    size: "0 گیگابایت",
     icon: Music2,
     color:
       "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
     dot: "bg-emerald-500",
   },
-]
-
-const files = [
   {
-    name: "پیشنهاد پروژه.pdf",
-    type: "سند PDF",
-    date: "۲۴ آذر ۱۴۰۵",
-    size: "۲.۴ مگابایت",
-    icon: FileText,
+    key: "other",
+    label: "سایر فایل‌ها",
+    icon: File,
     color:
-      "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
+      "bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300",
+    dot: "bg-slate-500",
   },
-  {
-    name: "تصاویر سفر",
-    type: "پوشه",
-    date: "۲۰ آذر ۱۴۰۵",
-    size: "۸۴۰ مگابایت",
-    icon: Folder,
-    color:
-      "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
-  },
-  {
-    name: "تصویر جلد.jpg",
-    type: "تصویر",
-    date: "۱۸ آذر ۱۴۰۵",
-    size: "۴.۸ مگابایت",
-    icon: FileImage,
-    color: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
-  },
-]
+] satisfies {
+  key: CategoryKey
+  label: string
+  icon: typeof File
+  color: string
+  dot: string
+}[]
 
 export default function DashboardPage() {
   const { data } = useQuery(authenticationQuery.user())
   const user = data?.data
+  const dashboard = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: async () =>
+      (await api.get<{ data: DashboardData }>("/dashboard")).data.data,
+  })
   const quotaPercentage = user?.quota_percentage ?? 0
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [search, setSearch] = useState("")
   const { setTheme } = useTheme()
   const [themeMenuOpen, setThemeMenuOpen] = useState(false)
-  const filteredFiles = files.filter((file) =>
+  const filteredFiles = (dashboard.data?.recent_files ?? []).filter((file) =>
     file.name.includes(search.trim())
   )
 
@@ -143,9 +147,12 @@ export default function DashboardPage() {
                 همه فایل‌های مهم شما، مرتب و همیشه در دسترس.
               </p>
             </div>
-            <span className="rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground">
-              نمایش اطلاعات نمونه
-            </span>
+            <Link
+              href="/files"
+              className="rounded-full border bg-card px-3 py-1.5 text-xs text-primary hover:bg-muted"
+            >
+              مدیریت فایل‌ها
+            </Link>
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_310px]">
@@ -185,37 +192,41 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    ۴ دسته‌بندی
+                    {categories.length.toLocaleString("fa-IR")} دسته‌بندی
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 2xl:grid-cols-4">
-                  {categories.map(
-                    ({ label, count, size, icon: Icon, color }) => (
+                <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-5">
+                  {categories.map(({ key, label, icon: Icon, color }) => (
+                    <div
+                      key={label}
+                      className="rounded-2xl border bg-card p-4 shadow-sm shadow-slate-200/30 dark:shadow-none"
+                    >
                       <div
-                        key={label}
-                        className="rounded-2xl border bg-card p-4 shadow-sm shadow-slate-200/30 dark:shadow-none"
+                        className={cn(
+                          "mb-5 flex size-11 items-center justify-center rounded-xl",
+                          color
+                        )}
                       >
-                        <div
-                          className={cn(
-                            "mb-5 flex size-11 items-center justify-center rounded-xl",
-                            color
-                          )}
-                        >
-                          <Icon className="size-5" />
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-sm font-bold">{label}</h3>
-                          <ArrowDownLeft className="size-4 text-muted-foreground/50" />
-                        </div>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          {count}
-                        </p>
-                        <p className="mt-4 border-t pt-3 text-xs font-semibold">
-                          {size}
-                        </p>
+                        <Icon className="size-5" />
                       </div>
-                    )
-                  )}
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold">{label}</h3>
+                        <ArrowDownLeft className="size-4 text-muted-foreground/50" />
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {dashboard.data
+                          ? `${dashboard.data.categories[key].count.toLocaleString("fa-IR")} فایل`
+                          : "—"}
+                      </p>
+                      <p className="mt-4 border-t pt-3 text-xs font-semibold">
+                        {dashboard.data
+                          ? formatStorageSize(
+                              dashboard.data.categories[key].size
+                            )
+                          : "—"}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </section>
 
@@ -224,7 +235,7 @@ export default function DashboardPage() {
                   <div>
                     <h2 className="font-bold">فایل‌های اخیر</h2>
                     <p className="mt-1.5 text-xs text-muted-foreground">
-                      آخرین فایل‌هایی که به آن‌ها سر زده‌اید
+                      پنج فایل آخری که بارگذاری کرده‌اید
                     </p>
                   </div>
                   <div className="relative w-full sm:w-52">
@@ -232,8 +243,8 @@ export default function DashboardPage() {
                     <Input
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      placeholder="جست‌وجو در فایل‌های نمونه"
-                      aria-label="جست‌وجو در فایل‌های نمونه"
+                      placeholder="جست‌وجو در فایل‌های اخیر"
+                      aria-label="جست‌وجو در فایل‌های اخیر"
                       className="h-10 rounded-xl bg-background pr-9 text-xs"
                     />
                   </div>
@@ -250,39 +261,75 @@ export default function DashboardPage() {
                     </thead>
                     <tbody>
                       {filteredFiles.map(
-                        ({ name, type, date, size, icon: Icon, color }) => (
-                          <tr key={name} className="border-t border-border/60">
-                            <td className="px-5 py-3">
-                              <div className="flex items-center gap-3">
-                                <span
-                                  className={cn(
-                                    "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                                    color
-                                  )}
-                                >
-                                  <Icon className="size-5" />
-                                </span>
-                                <span className="font-medium">{name}</span>
-                              </div>
-                            </td>
-                            <td className="px-4 text-xs text-muted-foreground">
-                              {type}
-                            </td>
-                            <td className="px-4 text-xs text-muted-foreground">
-                              {date}
-                            </td>
-                            <td className="px-4 text-xs text-muted-foreground">
-                              {size}
-                            </td>
-                          </tr>
-                        )
+                        ({
+                          id,
+                          name,
+                          mime_type,
+                          extension,
+                          created_at,
+                          size,
+                        }) => {
+                          const Icon = mime_type?.startsWith("image/")
+                            ? FileImage
+                            : mime_type?.startsWith("video/")
+                              ? Film
+                              : mime_type?.startsWith("audio/")
+                                ? Music2
+                                : FileText
+                          return (
+                            <tr key={id} className="border-t border-border/60">
+                              <td className="px-5 py-3">
+                                <div className="flex items-center gap-3">
+                                  <span
+                                    className={cn(
+                                      "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                                      "bg-primary/10 text-primary"
+                                    )}
+                                  >
+                                    <Icon className="size-5" />
+                                  </span>
+                                  <span className="font-medium">{name}</span>
+                                </div>
+                              </td>
+                              <td className="px-4 text-xs text-muted-foreground">
+                                {extension ? extension.toUpperCase() : "فایل"}
+                              </td>
+                              <td className="px-4 text-xs text-muted-foreground">
+                                {new Intl.DateTimeFormat("fa-IR", {
+                                  dateStyle: "medium",
+                                }).format(new Date(created_at))}
+                              </td>
+                              <td className="px-4 text-xs text-muted-foreground">
+                                {formatStorageSize(size)}
+                              </td>
+                            </tr>
+                          )
+                        }
                       )}
                     </tbody>
                   </table>
-                  {filteredFiles.length === 0 && (
+                  {dashboard.isPending ? (
                     <p className="p-8 text-center text-sm text-muted-foreground">
-                      فایلی با این نام پیدا نشد.
+                      در حال دریافت اطلاعات...
                     </p>
+                  ) : dashboard.isError ? (
+                    <div className="p-8 text-center text-sm text-destructive">
+                      دریافت اطلاعات داشبورد ناموفق بود.{" "}
+                      <Button
+                        variant="link"
+                        onClick={() => void dashboard.refetch()}
+                      >
+                        تلاش دوباره
+                      </Button>
+                    </div>
+                  ) : (
+                    filteredFiles.length === 0 && (
+                      <p className="p-8 text-center text-sm text-muted-foreground">
+                        {search.trim()
+                          ? "فایلی با این نام در فایل‌های اخیر پیدا نشد."
+                          : "هنوز فایلی بارگذاری نکرده‌اید."}
+                      </p>
+                    )
                   )}
                 </div>
               </section>
@@ -304,8 +351,7 @@ export default function DashboardPage() {
                 <div
                   className="relative mx-auto my-7 flex size-40 items-center justify-center rounded-full"
                   style={{
-                    background:
-                      `conic-gradient(var(--primary) 0 ${quotaPercentage}%, var(--muted) ${quotaPercentage}% 100%)`,
+                    background: `conic-gradient(var(--primary) 0 ${quotaPercentage}%, var(--muted) ${quotaPercentage}% 100%)`,
                   }}
                 >
                   <div className="flex size-32 flex-col items-center justify-center rounded-full bg-card">
@@ -331,9 +377,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-5 space-y-3 border-t pt-5">
                   <p className="text-xs text-muted-foreground">
-                    دسته‌بندی‌ها نمونه هستند
+                    فایل‌های فعال بر اساس نوع
                   </p>
-                  {categories.map(({ label, size, dot }) => (
+                  {categories.map(({ key, label, dot }) => (
                     <div
                       key={label}
                       className="flex items-center justify-between text-xs"
@@ -342,9 +388,23 @@ export default function DashboardPage() {
                         <span className={cn("size-2.5 rounded-full", dot)} />
                         {label}
                       </span>
-                      <span className="font-medium">{size}</span>
+                      <span className="font-medium">
+                        {dashboard.data
+                          ? formatStorageSize(
+                              dashboard.data.categories[key].size
+                            )
+                          : "—"}
+                      </span>
                     </div>
                   ))}
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">سطل زباله</span>
+                    <span className="font-medium">
+                      {dashboard.data
+                        ? formatStorageSize(dashboard.data.trash_size)
+                        : "—"}
+                    </span>
+                  </div>
                 </div>
               </section>
               <section className="rounded-2xl border border-primary/10 bg-primary/5 p-5">

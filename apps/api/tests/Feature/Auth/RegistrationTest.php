@@ -10,12 +10,12 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertCreated()->assertJsonPath('success', true);
-    expect(auth()->user()->quota_bytes)->toBe(10 * 1024 ** 3)
-        ->and(auth()->user()->quota_bytes_used)->toBe(0);
+    expect(auth()->user()->fresh()->quota_bytes)->toBe(5 * 1024 ** 3)
+        ->and(auth()->user()->fresh()->quota_bytes_used)->toBe(0);
 
     $this->getJson('/api/v1/user')
         ->assertOk()
-        ->assertJsonPath('data.quota_gb', '10.00')
+        ->assertJsonPath('data.quota_gb', '5.00')
         ->assertJsonPath('data.quota_used_gb', '0.00')
         ->assertJsonPath('data.quota_percentage', 0);
 });

@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('guest');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('guest');
 
 Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('guest')

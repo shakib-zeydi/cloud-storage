@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Folder;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 
 class FolderSeeder extends Seeder
@@ -10,8 +12,13 @@ class FolderSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(): void
+    public function run(?Collection $users = null): void
     {
-        Folder::factory()->count(10)->create();
+        $users ??= User::all();
+
+        foreach ($users as $user) {
+            $folders = Folder::factory()->count(2)->for($user)->create();
+            Folder::factory()->for($user)->create(['parent_id' => $folders->first()->id]);
+        }
     }
 }

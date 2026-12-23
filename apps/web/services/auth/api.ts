@@ -49,6 +49,12 @@ export const authenticationAPI = {
     return res.data
   },
 
+  logoutUser: async (): Promise<IApiResponse> => {
+    await initializeCsrf()
+    const res = await server.post<IApiResponse>("/logout")
+    return res.data
+  },
+
   registerUser: async (values: RegisterSchema): Promise<IApiResponse> => {
     await initializeCsrf()
     const res = await server.post<IApiResponse>("/register", values)
