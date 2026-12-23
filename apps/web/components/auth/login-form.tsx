@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { toast } from "sonner"
 
@@ -28,6 +28,7 @@ export default function LoginForm({
   ...props
 }: React.ComponentProps<"form">) {
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -43,9 +44,10 @@ export default function LoginForm({
 
   const onSubmit = (values: LoginSchema) => {
     mutation.mutate(values, {
-      onSuccess: (response) => {
+      onSuccess: async (response) => {
         reset()
         toast.success(response.message || "ورود با موفقیت انجام شد.")
+        await queryClient.invalidateQueries({ queryKey: ["auth", "user"] })
         router.push("/dashboard")
       },
       onError: (error) => {

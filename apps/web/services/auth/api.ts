@@ -1,4 +1,4 @@
-import { initializeCsrf, server } from "@/lib/api-client"
+import { api, initializeCsrf, server } from "@/lib/api-client"
 import type { LoginSchema, RegisterSchema } from "@/schemas/auth"
 import type { IApiResponse } from "./types"
 
@@ -8,9 +8,15 @@ export const authenticationAPI = {
     const res = await server.post<IApiResponse>("/login", values)
     return res.data
   },
+
   registerUser: async (values: RegisterSchema): Promise<IApiResponse> => {
     await initializeCsrf()
     const res = await server.post<IApiResponse>("/register", values)
+    return res.data
+  },
+
+  getUser: async (): Promise<IApiResponse> => {
+    const res = await api.get<IApiResponse>("/user", { timeout: 10000 })
     return res.data
   },
 }

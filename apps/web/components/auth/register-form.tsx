@@ -5,7 +5,7 @@ import { useRouter } from "nextjs-toploader/app"
 
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
 import { toast } from "sonner"
 
@@ -30,6 +30,7 @@ export default function RegisterForm({
   ...props
 }: React.ComponentProps<"form">) {
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -51,9 +52,10 @@ export default function RegisterForm({
 
   const onSubmit = (values: RegisterSchema) => {
     mutation.mutate(values, {
-      onSuccess: (response) => {
+      onSuccess: async (response) => {
         reset()
         toast.success(response.message || "ثبت‌نام با موفقیت انجام شد.")
+        await queryClient.invalidateQueries({ queryKey: ["auth", "user"] })
         router.push("/dashboard")
       },
       onError: (error) => {
