@@ -1,8 +1,35 @@
 import { api, initializeCsrf, server } from "@/lib/api-client"
-import type { LoginSchema, RegisterSchema } from "@/schemas/auth"
+import type {
+  ForgotPasswordSchema,
+  LoginSchema,
+  RegisterSchema,
+  ResetPasswordSchema,
+} from "@/schemas/auth"
 import type { IApiResponse } from "./types"
 
 export const authenticationAPI = {
+  resendVerification: async (): Promise<IApiResponse> => {
+    await initializeCsrf()
+    const res = await server.post<IApiResponse>(
+      "/email/verification-notification"
+    )
+    return res.data
+  },
+  forgotPassword: async (
+    values: ForgotPasswordSchema
+  ): Promise<IApiResponse> => {
+    await initializeCsrf()
+    const res = await server.post<IApiResponse>("/forgot-password", values)
+    return res.data
+  },
+
+  resetPassword: async (
+    values: ResetPasswordSchema & { token: string }
+  ): Promise<IApiResponse> => {
+    await initializeCsrf()
+    const res = await server.post<IApiResponse>("/reset-password", values)
+    return res.data
+  },
   loginUser: async (values: LoginSchema): Promise<IApiResponse> => {
     await initializeCsrf()
     const res = await server.post<IApiResponse>("/login", values)

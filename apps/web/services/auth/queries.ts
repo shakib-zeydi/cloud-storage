@@ -2,6 +2,12 @@ import { mutationOptions, queryOptions } from "@tanstack/react-query"
 import { authenticationAPI } from "./api"
 
 export const authenticationMutation = {
+  resendVerification: () =>
+    mutationOptions({ mutationFn: authenticationAPI.resendVerification }),
+  forgotPassword: () =>
+    mutationOptions({ mutationFn: authenticationAPI.forgotPassword }),
+  resetPassword: () =>
+    mutationOptions({ mutationFn: authenticationAPI.resetPassword }),
   login: () =>
     mutationOptions({
       mutationFn: authenticationAPI.loginUser,

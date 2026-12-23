@@ -11,7 +11,9 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { data, error, isError } = useQuery(authenticationQuery.user())
+  const { data, error, isError, isFetching } = useQuery(
+    authenticationQuery.user()
+  )
 
   const isUnauthenticated =
     axios.isAxiosError(error) && error.response?.status === 401
@@ -24,8 +26,16 @@ export default function AuthLayout({
     return <div>امکان بررسی وضعیت ورود وجود ندارد.</div>
   }
 
+  if (isFetching) {
+    return <div>در حال بررسی...</div>
+  }
+
   if (!data?.data) {
-    return <div>اطلاعات کاربر دریافت نشد.</div>
+    redirect("/login")
+  }
+
+  if (!data.data.email_verified_at) {
+    redirect("/verify-email")
   }
 
   return <>{children}</>

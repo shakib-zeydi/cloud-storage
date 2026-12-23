@@ -23,6 +23,7 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
 
 export default function RegisterForm({
@@ -135,12 +136,11 @@ export default function RegisterForm({
         </Field>
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">رمز عبور</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
             {...register("password")}
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? "password-error" : undefined}
-            type="password"
             autoComplete="new-password"
             dir="ltr"
             className="h-10 rounded-xl bg-background px-4"
@@ -149,7 +149,7 @@ export default function RegisterForm({
         </Field>
         <Field data-invalid={!!errors.password_confirmation}>
           <FieldLabel htmlFor="confirm-password">تکرار رمز عبور</FieldLabel>
-          <Input
+          <PasswordInput
             id="confirm-password"
             {...register("password_confirmation")}
             aria-invalid={!!errors.password_confirmation}
@@ -158,7 +158,6 @@ export default function RegisterForm({
                 ? "confirm-password-error"
                 : undefined
             }
-            type="password"
             dir="ltr"
             autoComplete="new-password"
             className="h-10 rounded-xl bg-background px-4"

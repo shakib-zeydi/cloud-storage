@@ -19,7 +19,7 @@ export default function GuestLayout({
   const user = data?.data
 
   if (user && !isError) {
-    redirect("/dashboard")
+    redirect(user.email_verified_at ? "/dashboard" : "/verify-email")
   }
 
   if (isPending) {

@@ -9,7 +9,10 @@ import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
 import { loginSchema, type LoginSchema } from "@/schemas/auth"
-import { authenticationMutation } from "@/services/auth/queries"
+import {
+  authenticationMutation,
+  authenticationQuery,
+} from "@/services/auth/queries"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -20,6 +23,7 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
 import { useRouter } from "nextjs-toploader/app"
 
@@ -48,7 +52,14 @@ export default function LoginForm({
         reset()
         toast.success(response.message || "ورود با موفقیت انجام شد.")
         await queryClient.invalidateQueries({ queryKey: ["auth", "user"] })
-        router.push("/dashboard")
+        try {
+          const user = await queryClient.fetchQuery(authenticationQuery.user())
+          router.push(
+            user.data?.email_verified_at ? "/dashboard" : "/verify-email"
+          )
+        } catch {
+          router.push("/dashboard")
+        }
       },
       onError: (error) => {
         if (
@@ -106,12 +117,11 @@ export default function LoginForm({
         </Field>
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">رمز عبور</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
             {...register("password")}
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? "password-error" : undefined}
-            type="password"
             autoComplete="current-password"
             required
             className="h-10 rounded-xl bg-background px-4"
@@ -126,6 +136,12 @@ export default function LoginForm({
           />
           مرا به خاطر بسپار
         </label>
+        <Link
+          href="/forgot-password"
+          className="w-fit text-sm font-medium text-primary hover:underline"
+        >
+          رمز عبور خود را فراموش کرده‌اید؟
+        </Link>
         <Field>
           <Button
             type="submit"
