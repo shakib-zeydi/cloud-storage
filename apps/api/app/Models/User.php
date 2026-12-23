@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Mail\QueuedResetPassword;
+use App\Mail\QueuedVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,6 +34,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'quota_bytes' => 'integer',
             'quota_bytes_used' => 'integer',
         ];
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail());
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new QueuedResetPassword($token));
     }
 
     public function files(): HasMany
