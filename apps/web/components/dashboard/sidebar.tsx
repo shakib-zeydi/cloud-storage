@@ -65,7 +65,7 @@ export default function Sidebar({
             <Cloud className="size-6" />
           </span>
           <div className={cn("min-w-0", sidebarCollapsed && "lg:hidden")}>
-            <div className="font-bold">فضای ابری</div>
+            <div className="font-bold">فایل کلاد</div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
               همیشه همراه شما
             </div>

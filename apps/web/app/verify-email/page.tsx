@@ -79,7 +79,7 @@ export default function VerifyEmailPage() {
           <Cloud className="size-6" aria-hidden="true" />
         </span>
         <span>
-          فضای ابری{" "}
+          فایل کلاد{" "}
           <span className="block text-xs font-normal text-muted-foreground">
             همیشه همراه شما
           </span>
@@ -91,7 +91,7 @@ export default function VerifyEmailPage() {
             <MailCheck className="size-8" aria-hidden="true" />
           </span>
           <span className="text-xs font-semibold text-primary">
-            یک قدم تا ورود به فضای ابری
+            یک قدم تا ورود به فایل کلاد
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight">
             ایمیل خود را تأیید کنید

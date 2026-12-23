@@ -10,8 +10,8 @@ import "./globals.css"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "فضای ذخیره سازی ابری",
-  description: "فضای ذخیره سازی ابری مکانی مناسب برای ذخیره فایل های شما",
+  title: "فایل کلاد",
+  description: "فایل کلاد، فضایی برای ذخیره و مدیریت فایل‌های شما",
 }
 
 export default function RootLayout({

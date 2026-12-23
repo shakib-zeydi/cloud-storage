@@ -11,7 +11,7 @@ class QueuedResetPassword extends ResetPassword implements ShouldQueue
     protected function buildMailMessage($url): MailMessage
     {
         return (new MailMessage)
-            ->subject('بازنشانی رمز عبور | فضای ابری')
+            ->subject('بازنشانی رمز عبور | فایل کلاد')
             ->view('emails.auth', [
                 'title' => 'بازنشانی رمز عبور',
                 'intro' => 'درخواستی برای بازنشانی رمز عبور حساب شما دریافت کرده‌ایم. برای انتخاب رمز جدید، روی دکمه زیر بزن.',

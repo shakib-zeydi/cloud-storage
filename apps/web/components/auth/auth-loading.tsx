@@ -21,7 +21,7 @@ export function AuthLoading() {
           در حال بررسی وضعیت ورود به فضای ابری شما هستیم.
         </p>
         <span className="mt-6 text-xs font-medium text-primary/70">
-          فضای ابری، همیشه همراه شما
+          فایل کلاد، همیشه همراه شما
         </span>
       </div>
     </main>

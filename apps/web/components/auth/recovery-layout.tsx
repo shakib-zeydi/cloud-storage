@@ -19,7 +19,7 @@ export default function RecoveryLayout({
               <Cloud className="size-6" aria-hidden="true" />
             </span>
             <span>
-              فضای ابری{" "}
+              فایل کلاد{" "}
               <span className="block text-xs font-normal text-muted-foreground">
                 همیشه همراه شما
               </span>
@@ -40,7 +40,7 @@ export default function RecoveryLayout({
           <div className="absolute inset-x-0 top-0 px-8 pt-8 xl:px-10 xl:pt-10">
             <div className="w-full rounded-2xl border border-white/15 bg-[#071b3a]/90 px-5 py-3 shadow-xl backdrop-blur-md">
               <span className="mb-2 block text-xs font-semibold tracking-wide text-blue-200">
-                فضای ابری، همیشه همراه شما
+                فایل کلاد، همیشه همراه شما
               </span>
               <h2 className="text-xl leading-relaxed font-bold text-white xl:text-2xl">
                 دنیای فایل‌هایت، یک‌جا

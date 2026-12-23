@@ -13,7 +13,7 @@
                     <tr>
                         <td style="padding:0 8px 24px;text-align:right;">
                             <span style="display:inline-block;padding:12px 15px;border-radius:14px;background-color:#2458bd;color:#ffffff;font-size:20px;line-height:1;vertical-align:middle;">☁</span>
-                            <span style="display:inline-block;padding-right:10px;vertical-align:middle;font-size:17px;font-weight:bold;line-height:1.7;">فضای ابری<br><span style="font-size:12px;font-weight:normal;color:#71809a;">همیشه همراه شما</span></span>
+                            <span style="display:inline-block;padding-right:10px;vertical-align:middle;font-size:17px;font-weight:bold;line-height:1.7;">فایل کلاد<br><span style="font-size:12px;font-weight:normal;color:#71809a;">همیشه همراه شما</span></span>
                         </td>
                     </tr>
                     <tr>
@@ -29,7 +29,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:22px 8px;text-align:center;color:#8b99ad;font-size:12px;line-height:2;">فضای ابری، همیشه همراه شما</td>
+                        <td style="padding:22px 8px;text-align:center;color:#8b99ad;font-size:12px;line-height:2;">فایل کلاد، همیشه همراه شما</td>
                     </tr>
                 </table>
             </td>

@@ -141,7 +141,7 @@ export default function DashboardPage() {
                 فضای شما، به سبک خودتان
               </p>
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                به فضای ابری خوش آمدید <span className="text-primary">.</span>
+                به فایل کلاد خوش آمدید <span className="text-primary">.</span>
               </h1>
               <p className="mt-2 text-sm leading-7 text-muted-foreground">
                 همه فایل‌های مهم شما، مرتب و همیشه در دسترس.
@@ -419,7 +419,7 @@ export default function DashboardPage() {
             </aside>
           </div>
           <p className="mt-8 text-center text-xs text-muted-foreground">
-            فضای ابری · جایی برای همه چیزهای مهم شما
+            فایل کلاد · جایی برای همه چیزهای مهم شما
           </p>
         </main>
       </div>
