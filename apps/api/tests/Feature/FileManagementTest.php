@@ -29,7 +29,7 @@ test('upload stores the actual bytes privately and updates quota', function () {
         ->and($user->fresh()->quota_bytes_used)->toBe(5)
         ->and(Storage::disk('ftp')->get($file->path))->toBe('hello');
     $this->getJson('/api/v1/explorer?folder='.urlencode('اسناد'))
-        ->assertOk()->assertJsonPath('data.0.name', 'گزارش.txt');
+        ->assertOk()->assertJsonPath('data.data.0.name', 'گزارش.txt');
 });
 
 test('upload without a folder stores the file in the root and updates quota', function () {
@@ -45,7 +45,7 @@ test('upload without a folder stores the file in the root and updates quota', fu
         ->and($user->fresh()->quota_bytes_used)->toBe(5)
         ->and(Storage::disk('ftp')->get($file->path))->toBe('hello');
 
-    $this->getJson('/api/v1/explorer')->assertOk()->assertJsonPath('data.0.name', 'root.txt');
+    $this->getJson('/api/v1/explorer')->assertOk()->assertJsonPath('data.data.0.name', 'root.txt');
 });
 
 test('upload can exactly fill quota but rejects files exceeding it', function () {
@@ -77,7 +77,10 @@ test('a storage failure leaves no file record or quota usage', function () {
 
 test('upload rejects missing quota and foreign or deleted folders', function (string $case) {
     Storage::fake('ftp');
-    $user = User::factory()->create(['quota_bytes' => $case === 'no quota' ? null : 100]);
+    $user = User::factory()->create(['quota_bytes' => 100]);
+    if ($case === 'no quota') {
+        $user->update(['quota_bytes' => null]);
+    }
     $folder = $case === 'foreign'
         ? Folder::factory()->create(['name' => 'Target'])
         : Folder::factory()->for($user)->create(['name' => 'Target']);
@@ -152,7 +155,7 @@ test('trash and restore retain quota and bytes while excluding deleted files fro
 
     $this->actingAs($user)->deleteJson('/api/v1/files/'.$file->id)->assertOk();
     $this->assertSoftDeleted($file);
-    $this->getJson('/api/v1/explorer')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/explorer')->assertOk()->assertJsonCount(0, 'data.data');
     $this->getJson('/api/v1/files/'.$file->id.'/download')->assertNotFound();
     $this->getJson('/api/v1/files/trash')->assertOk()->assertJsonPath('data.0.id', $file->id)
         ->assertJsonPath('meta.total', 1)->assertJsonMissingPath('data.0.path');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\ApiController;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Services\UserProfileService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -17,23 +18,9 @@ class UserController extends ApiController
         return $this->successResponse(new UserResource($user));
     }
 
-    public function update(UpdateUserRequest $request): JsonResponse
+    public function update(UpdateUserRequest $request, UserProfileService $service): JsonResponse
     {
-        $user = $request->user();
-
-        $user->fill(array_filter($request->safe()->only(['name', 'email', 'password']), fn ($value) => $value !== null));
-        $emailChanged = $user->isDirty('email');
-
-        if ($emailChanged) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
-
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
-        }
-
+        $service->update($request->user(), $request->safe()->only(['name', 'email', 'password']));
         return $this->successResponse(message: 'اطلاعات کاربری شما با موفقیت ذخیره شد.');
     }
 }

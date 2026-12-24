@@ -22,15 +22,15 @@ test('root lists only direct active items owned by the user', function () {
     File::factory()->for($user)->create(['name' => 'حذف.txt'])->delete();
 
     $this->actingAs($user)->getJson('/api/v1/explorer')
-        ->assertOk()->assertJsonCount(2, 'data')
-        ->assertJsonPath('folder', null)
-        ->assertJsonPath('data.0.type', 'folder')
-        ->assertJsonPath('data.0.name', 'اسناد')
-        ->assertJsonPath('data.1.type', 'file')
-        ->assertJsonPath('data.1.name', 'گزارش.pdf')
-        ->assertJsonPath('data.1.size', 2048)
-        ->assertJsonMissingPath('data.1.path')
-        ->assertJsonPath('meta.total', 2);
+        ->assertOk()->assertJsonPath('success', true)->assertJsonCount(2, 'data.data')
+        ->assertJsonPath('data.folder', null)
+        ->assertJsonPath('data.data.0.type', 'folder')
+        ->assertJsonPath('data.data.0.name', 'اسناد')
+        ->assertJsonPath('data.data.1.type', 'file')
+        ->assertJsonPath('data.data.1.name', 'گزارش.pdf')
+        ->assertJsonPath('data.data.1.size', 2048)
+        ->assertJsonMissingPath('data.data.1.path')
+        ->assertJsonPath('data.meta.total', 2);
 });
 
 test('a named folder lists its direct items and parent', function () {
@@ -42,11 +42,11 @@ test('a named folder lists its direct items and parent', function () {
     File::factory()->for($user)->create(['name' => 'عمیق.txt', 'folder_id' => $child->id]);
 
     $this->actingAs($user)->getJson('/api/v1/explorer?folder='.urlencode('اسناد'))
-        ->assertOk()->assertJsonCount(2, 'data')
-        ->assertJsonPath('folder.name', 'اسناد')
-        ->assertJsonPath('folder.parent', 'اصلی')
-        ->assertJsonPath('data.0.name', 'فرزند')
-        ->assertJsonPath('data.1.name', 'گزارش.txt');
+        ->assertOk()->assertJsonCount(2, 'data.data')
+        ->assertJsonPath('data.folder.name', 'اسناد')
+        ->assertJsonPath('data.folder.parent', 'اصلی')
+        ->assertJsonPath('data.data.0.name', 'فرزند')
+        ->assertJsonPath('data.data.1.name', 'گزارش.txt');
 });
 
 test('foreign, deleted and missing folders return 404', function (string $kind) {
@@ -71,16 +71,16 @@ test('pagination combines both types and sorts folders first', function () {
     File::factory()->for($user)->create(['name' => 'B.txt']);
 
     $response = $this->actingAs($user)->getJson('/api/v1/explorer?per_page=3&page=1')
-        ->assertOk()->assertJsonCount(3, 'data')
-        ->assertJsonPath('data.0.name', 'Alpha')
-        ->assertJsonPath('data.1.name', 'Beta')
-        ->assertJsonPath('data.2.name', 'A.txt')
-        ->assertJsonPath('meta.total', 4)
-        ->assertJsonPath('meta.last_page', 2);
-    expect($response->json('links.next'))->toContain('per_page=3')->toContain('page=2');
+        ->assertOk()->assertJsonCount(3, 'data.data')
+        ->assertJsonPath('data.data.0.name', 'Alpha')
+        ->assertJsonPath('data.data.1.name', 'Beta')
+        ->assertJsonPath('data.data.2.name', 'A.txt')
+        ->assertJsonPath('data.meta.total', 4)
+        ->assertJsonPath('data.meta.last_page', 2);
+    expect($response->json('data.links.next'))->toContain('per_page=3')->toContain('page=2');
 
     $this->getJson('/api/v1/explorer?per_page=3&page=2')
-        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'B.txt');
+        ->assertOk()->assertJsonCount(1, 'data.data')->assertJsonPath('data.data.0.name', 'B.txt');
 });
 
 test('search filters both types only within the current folder', function () {
@@ -92,12 +92,12 @@ test('search filters both types only within the current folder', function () {
     File::factory()->create(['name' => 'Report-other.txt', 'folder_id' => $folder->id]);
 
     $response = $this->actingAs($user)->getJson('/api/v1/explorer?folder=Parent&search=Report&per_page=1')
-        ->assertOk()->assertJsonPath('meta.total', 2)
-        ->assertJsonPath('data.0.type', 'folder');
-    expect($response->json('links.next'))->toContain('folder=Parent')->toContain('search=Report');
+        ->assertOk()->assertJsonPath('data.meta.total', 2)
+        ->assertJsonPath('data.data.0.type', 'folder');
+    expect($response->json('data.links.next'))->toContain('folder=Parent')->toContain('search=Report');
 
     $this->getJson('/api/v1/explorer?folder=Parent&search=Report&per_page=1&page=2')
-        ->assertOk()->assertJsonPath('data.0.name', 'Report.txt');
+        ->assertOk()->assertJsonPath('data.data.0.name', 'Report.txt');
 });
 
 test('search treats wildcard characters literally', function () {
@@ -105,8 +105,23 @@ test('search treats wildcard characters literally', function () {
     File::factory()->for($user)->create(['name' => 'note.txt']);
 
     $this->actingAs($user)->getJson('/api/v1/explorer?search=%25')
-        ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 0);
+        ->assertOk()->assertJsonCount(0, 'data.data')->assertJsonPath('data.meta.total', 0);
 });
+
+test('search matches literal wildcard characters in folder and file names', function (string $character) {
+    $user = User::factory()->create();
+    Folder::factory()->for($user)->create(['name' => 'folder'.$character.'match']);
+    File::factory()->for($user)->create(['name' => 'file'.$character.'match.txt']);
+    File::factory()->for($user)->create(['name' => 'file-other-match.txt']);
+
+    $this->actingAs($user)->getJson('/api/v1/explorer?'.http_build_query(['search' => $character]))
+        ->assertOk()
+        ->assertJsonCount(2, 'data.data')
+        ->assertJsonPath('data.folder', null)
+        ->assertJsonPath('data.meta.total', 2)
+        ->assertJsonPath('data.data.0.type', 'folder')
+        ->assertJsonPath('data.data.1.type', 'file');
+})->with(['%', '_', '!']);
 
 test('explorer rejects invalid query parameters', function (array $parameters, string $field) {
     $this->actingAs(User::factory()->create())

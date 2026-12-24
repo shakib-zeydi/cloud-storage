@@ -23,17 +23,18 @@ test('google login creates a verified account and authenticates it', function ()
     $user = User::where('email', 'person@gmail.com')->firstOrFail();
     expect($user->google_id)->toBe('google-123')
         ->and($user->email_verified_at)->not->toBeNull()
-        ->and($user->quota_bytes)->toBe(5 * 1024 ** 3);
+        ->and($user->quota_bytes)->toBe(1024 ** 3);
     $this->assertAuthenticatedAs($user);
 });
 
 test('google login connects an existing gmail account', function () {
-    $user = User::factory()->create(['email' => 'person@gmail.com']);
+    $user = User::factory()->unverified()->create(['email' => 'person@gmail.com']);
     mockGoogleUser();
 
     $this->get('/auth/google/callback')->assertRedirect('http://localhost:3000/dashboard');
 
-    expect($user->fresh()->google_id)->toBe('google-123');
+    expect($user->fresh()->google_id)->toBe('google-123')
+        ->and($user->fresh()->email_verified_at)->not->toBeNull();
     $this->assertAuthenticatedAs($user);
 });
 

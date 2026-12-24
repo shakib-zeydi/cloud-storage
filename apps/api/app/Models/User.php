@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'quota_bytes', 'quota_bytes_used', 'google_id'])]
+#[Fillable(['name', 'email', 'email_verified_at', 'password', 'quota_bytes', 'quota_bytes_used', 'google_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -34,6 +34,13 @@ class User extends Authenticatable implements MustVerifyEmail
             'quota_bytes' => 'integer',
             'quota_bytes_used' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            $user->quota_bytes ??= 1024 ** 3;
+        });
     }
 
     public function sendEmailVerificationNotification(): void

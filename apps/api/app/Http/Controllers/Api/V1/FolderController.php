@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\ApiController;
+use App\Http\Requests\Folder\IndexFolderRequest;
 use App\Http\Requests\Folder\StoreFolderRequest;
 use App\Http\Requests\Folder\UpdateFolderRequest;
 use App\Http\Resources\FolderResource;
-use App\Models\File;
 use App\Models\Folder;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -20,44 +20,14 @@ class FolderController extends ApiController
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexFolderRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-            'page' => ['sometimes', 'integer', 'min:1'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-        ]);
-
-        $search = trim($validated['search'] ?? '');
-        $folders = $request->user()->folders()
-            ->with(['parent', 'children', 'files'])
-            ->when($search !== '', function ($query) use ($search): void {
-                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
-                $query->whereRaw("name LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
-            })
-            ->orderBy('name')
-            ->paginate($validated['per_page'] ?? 15)
-            ->withQueryString();
-
-        return response()->json([
-            'success' => true,
-            'message' => '',
-            'data' => FolderResource::collection($folders->getCollection()),
-            'meta' => [
-                'current_page' => $folders->currentPage(),
-                'per_page' => $folders->perPage(),
-                'total' => $folders->total(),
-                'last_page' => $folders->lastPage(),
-                'from' => $folders->firstItem(),
-                'to' => $folders->lastItem(),
-            ],
-            'links' => [
-                'first' => $folders->url(1),
-                'last' => $folders->url($folders->lastPage()),
-                'prev' => $folders->previousPageUrl(),
-                'next' => $folders->nextPageUrl(),
-            ],
-        ]);
+        return $this->successResponse($this->searchAndPaginate(
+            query: $request->user()->folders()->with(['parent', 'children', 'files'])->orderBy('name')->getQuery(),
+            search: $request->validated('search'),
+            perPage: $request->validated('per_page') ?? 15,
+            resource: FolderResource::class,
+        ));
     }
 
     /**

@@ -19,7 +19,7 @@ class UpdateUserRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
@@ -28,11 +28,16 @@ class UpdateUserRequest extends FormRequest
             'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'current_password' => [
-                Rule::requiredIf(fn () => ($this->filled('email') && $this->input('email') !== $this->user()->email) || $this->filled('password')),
+                Rule::requiredIf(fn () => $this->requiresCurrentPassword()),
                 'nullable',
                 'string',
                 'current_password',
             ],
         ];
+    }
+
+    private function requiresCurrentPassword(): bool
+    {
+        return ($this->filled('email') && $this->input('email') !== $this->user()->email) || $this->filled('password');
     }
 }

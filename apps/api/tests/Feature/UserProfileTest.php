@@ -1,7 +1,7 @@
 <?php
 
+use App\Mail\QueuedVerifyEmail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
@@ -26,7 +26,8 @@ test('profile reports storage usage from unrounded bytes', function () {
 });
 
 test('profile handles an undefined or zero quota', function (?int $quota) {
-    $user = User::factory()->create(['quota_bytes' => $quota]);
+    $user = User::factory()->create();
+    $user->update(['quota_bytes' => $quota]);
 
     $this->actingAs($user)->getJson('/api/v1/user')
         ->assertOk()
@@ -68,7 +69,7 @@ test('changing email resets verification and sends a notification', function () 
         ->and($user->name)->toBe('Updated Name')
         ->and($user->email_verified_at)->toBeNull()
         ->and(Hash::check('new-password', $user->password))->toBeTrue();
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 });
 
 test('unchanged email and empty optional fields preserve account details', function () {

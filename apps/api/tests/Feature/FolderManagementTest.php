@@ -36,7 +36,7 @@ test('folder listing only includes the current user folders', function () {
     Folder::factory()->create(['name' => 'Private']);
 
     $this->actingAs($user)->getJson('/api/v1/folders')
-        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Visible');
+        ->assertOk()->assertJsonPath('success', true)->assertJsonCount(1, 'data.data')->assertJsonPath('data.data.0.name', 'Visible');
 });
 
 test('folder listing searches the current user folders and paginates matches', function () {
@@ -48,25 +48,25 @@ test('folder listing searches the current user folders and paginates matches', f
 
     $response = $this->actingAs($user)->getJson('/api/v1/folders?search='.urlencode('اسناد').'&per_page=1&page=2')
         ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.name', 'اسناد-ب')
-        ->assertJsonPath('meta.current_page', 2)
-        ->assertJsonPath('meta.per_page', 1)
-        ->assertJsonPath('meta.total', 2)
-        ->assertJsonPath('meta.last_page', 2)
-        ->assertJsonPath('links.next', null);
+        ->assertJsonCount(1, 'data.data')
+        ->assertJsonPath('data.data.0.name', 'اسناد-ب')
+        ->assertJsonPath('data.meta.current_page', 2)
+        ->assertJsonPath('data.meta.per_page', 1)
+        ->assertJsonPath('data.meta.total', 2)
+        ->assertJsonPath('data.meta.last_page', 2)
+        ->assertJsonPath('data.links.next', null);
 
-    expect($response->json('links.prev'))->toContain('search='.urlencode('اسناد'))
+    expect($response->json('data.links.prev'))->toContain('search='.urlencode('اسناد'))
         ->toContain('per_page=1');
 });
 
-test('folder search treats wildcard characters as literal text', function () {
+test('folder search treats wildcard characters as literal text', function (string $search) {
     $user = User::factory()->create();
     Folder::factory()->for($user)->create(['name' => 'Documents']);
 
-    $this->actingAs($user)->getJson('/api/v1/folders?search=%25')
-        ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 0);
-});
+    $this->actingAs($user)->getJson('/api/v1/folders?'.http_build_query(['search' => $search]))
+        ->assertOk()->assertJsonCount(0, 'data.data')->assertJsonPath('data.meta.total', 0);
+})->with(['%', '_', '!']);
 
 test('folder pagination rejects invalid parameters', function (array $parameters, string $field) {
     $user = User::factory()->create();

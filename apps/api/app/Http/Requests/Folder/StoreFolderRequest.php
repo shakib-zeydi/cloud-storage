@@ -38,14 +38,4 @@ class StoreFolderRequest extends FormRequest
             ],
         ];
     }
-
-    public function messages(): array
-    {
-        return [
-            'name.required' => 'وارد کردن :attribute الزامی است.',
-            'name.string' => ':attribute باید متن باشد.',
-            'name.max' => ':attribute باید حداکثر 255 کاراکتر باشد.',
-            'name.regex' => ':attribute باید فقط شامل حروف باشد و کلمات با یک خط تیره (-) از هم جدا شوند.',
-        ];
-    }
 }

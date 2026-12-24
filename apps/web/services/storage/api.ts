@@ -38,7 +38,7 @@ const folderUrl = (name: string) => `/folders/${encodeURIComponent(name)}`
 
 export const storageApi = {
   async explorer(folder: string | null, search: string, page: number) {
-    const response = await api.get<Explorer>(`/explorer`, {
+    const response = await api.get<{ data: Explorer }>(`/explorer`, {
       params: {
         folder: folder || undefined,
         search: search || undefined,
@@ -46,7 +46,7 @@ export const storageApi = {
         per_page: 15,
       },
     })
-    return response.data
+    return response.data.data
   },
   async trash(page: number) {
     const response = await api.get<List<Omit<Entry, "type">>>(`/files/trash`, {
@@ -61,10 +61,10 @@ export const storageApi = {
     }
   },
   async folders(search: string, page: number) {
-    const response = await api.get<List<Folder>>(`/folders`, {
+    const response = await api.get<{ data: List<Folder> }>(`/folders`, {
       params: { search: search || undefined, page, per_page: 15 },
     })
-    return response.data
+    return response.data.data
   },
   async createFolder(name: string, parent: string | null) {
     await initializeCsrf()

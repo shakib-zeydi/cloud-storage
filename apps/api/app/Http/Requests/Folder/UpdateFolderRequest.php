@@ -14,7 +14,6 @@ class UpdateFolderRequest extends FormRequest
     public function authorize(): bool
     {
         abort_unless($this->route('folder')->user_id === $this->user()->id, 404);
-
         return true;
     }
 

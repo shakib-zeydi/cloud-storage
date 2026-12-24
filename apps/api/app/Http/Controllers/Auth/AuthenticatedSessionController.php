@@ -16,6 +16,7 @@ class AuthenticatedSessionController extends ApiController
     public function store(LoginRequest $request): JsonResponse
     {
         $request->authenticate();
+
         $request->session()->regenerate();
 
         return $this->successResponse(message: 'ورود با موفقیت انجام شد.');
