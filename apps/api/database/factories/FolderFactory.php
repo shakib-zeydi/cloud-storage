@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Folder;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Identity\Models\User;
 
 /**
  * @extends Factory<Folder>

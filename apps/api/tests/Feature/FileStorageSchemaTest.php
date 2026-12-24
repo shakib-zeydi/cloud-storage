@@ -2,8 +2,8 @@
 
 use App\Models\File;
 use App\Models\Folder;
-use App\Models\User;
 use Illuminate\Database\QueryException;
+use Modules\Identity\Models\User;
 
 it('associates a file with one folder and allows files in the root', function () {
     $user = User::factory()->create();

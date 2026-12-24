@@ -3,11 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\File;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Identity\Models\User;
 use RuntimeException;
 use Throwable;
 

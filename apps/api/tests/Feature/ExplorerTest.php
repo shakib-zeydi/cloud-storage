@@ -2,7 +2,7 @@
 
 use App\Models\File;
 use App\Models\Folder;
-use App\Models\User;
+use Modules\Identity\Models\User;
 
 test('explorer requires authentication and verified email', function () {
     $this->getJson('/api/v1/explorer')->assertUnauthorized();

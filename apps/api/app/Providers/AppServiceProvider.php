@@ -2,11 +2,12 @@
 
 namespace App\Providers;
 
-use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Models\File;
+use App\Models\Folder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Identity\Models\User;
 use Opcodes\LogViewer\Facades\LogViewer;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,9 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            return config('app.frontend_url') . "/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
-        });
+        User::resolveRelationUsing('files', fn (User $user) => $user->hasMany(File::class));
+        User::resolveRelationUsing('folders', fn (User $user) => $user->hasMany(Folder::class));
 
         LogViewer::auth(function (Request $request) {
             return $request->user() && $request->user()->email === 'shakibzeidi317@gmail.com';

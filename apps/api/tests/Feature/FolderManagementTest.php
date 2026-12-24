@@ -2,7 +2,7 @@
 
 use App\Models\File;
 use App\Models\Folder;
-use App\Models\User;
+use Modules\Identity\Models\User;
 
 test('folder endpoints require authentication and email verification', function () {
     $this->getJson('/api/v1/folders')->assertUnauthorized();

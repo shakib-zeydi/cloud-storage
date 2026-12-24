@@ -17,6 +17,7 @@
         "laravel/tinker": "^3.0",
         "league/flysystem-ftp": "^3.0",
         "morilog/jalali": "3.*",
+        "nwidart/laravel-modules": "^13.7",
         "opcodesio/log-viewer": "^3.24"
     },
     "require-dev": {
@@ -83,6 +84,11 @@
     "extra": {
         "laravel": {
             "dont-discover": []
+        },
+        "merge-plugin": {
+            "include": [
+                "Modules/*/composer.json"
+            ]
         }
     },
     "config": {
@@ -91,7 +97,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
         }
     },
     "minimum-stability": "stable",

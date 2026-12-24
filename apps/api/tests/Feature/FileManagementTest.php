@@ -2,10 +2,10 @@
 
 use App\Models\File;
 use App\Models\Folder;
-use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Identity\Models\User;
 
 test('file endpoints require authentication and verified email', function () {
     $this->postJson('/api/v1/files')->assertUnauthorized();
