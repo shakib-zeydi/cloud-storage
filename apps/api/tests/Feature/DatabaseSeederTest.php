@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\File;
-use App\Models\Folder;
 use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\FileSeeder;
-use Database\Seeders\FolderSeeder;
 use Illuminate\Support\Facades\Storage;
 use Modules\Identity\Models\User;
+use Modules\Storage\Database\Seeders\FileSeeder;
+use Modules\Storage\Database\Seeders\FolderSeeder;
+use Modules\Storage\Models\File;
+use Modules\Storage\Models\Folder;
 
 test('database seeder creates consistent persian user storage', function () {
     Storage::fake('ftp');

@@ -11,12 +11,14 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
             <directory>Modules/Identity/tests/Feature</directory>
+            <directory>Modules/Storage/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
             <directory>Modules/Identity/app</directory>
+            <directory>Modules/Storage/app</directory>
         </include>
     </source>
     <php>

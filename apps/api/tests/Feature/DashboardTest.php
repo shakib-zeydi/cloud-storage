@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\File;
-use App\Models\Folder;
 use Modules\Identity\Models\User;
+use Modules\Storage\Models\File;
+use Modules\Storage\Models\Folder;
 
 test('dashboard requires authentication and email verification', function () {
     $this->getJson('/api/v1/dashboard')->assertUnauthorized();

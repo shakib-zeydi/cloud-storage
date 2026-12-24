@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Identity\Models\User;
+use Modules\Storage\Database\Seeders\FileSeeder;
+use Modules\Storage\Database\Seeders\FolderSeeder;
 
 class UserSeeder extends Seeder
 {
