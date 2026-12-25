@@ -24,7 +24,7 @@ class StoreFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file'],
+            'file' => ['required', 'file', 'max:102400'],
             'folder' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }
