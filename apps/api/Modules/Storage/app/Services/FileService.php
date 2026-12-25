@@ -21,7 +21,7 @@ class FileService
         $name = $upload->getClientOriginalName();
         $size = $upload->getSize();
         $path = 'files/'.$user->id.'/'.Str::uuid();
-        $disk = Storage::disk('ftp');
+        $disk = Storage::disk('s3');
         $written = false;
 
         try {
@@ -64,7 +64,7 @@ class FileService
     public function download(User $user, int $fileId): StreamedResponse
     {
         $file = $user->files()->findOrFail($fileId);
-        $disk = Storage::disk('ftp');
+        $disk = Storage::disk('s3');
         abort_unless($disk->exists($file->path), 404);
 
         return $disk->download($file->path, $file->name, [
@@ -135,7 +135,7 @@ class FileService
         DB::transaction(function () use ($user, $fileId): void {
             $user = $this->lockUser($user);
             $file = $user->files()->onlyTrashed()->findOrFail($fileId);
-            $disk = Storage::disk('ftp');
+            $disk = Storage::disk('s3');
 
             if ($disk->exists($file->path) && ! $disk->delete($file->path)) {
                 throw new RuntimeException('حذف فایل از فضای ذخیره‌سازی ناموفق بود.');

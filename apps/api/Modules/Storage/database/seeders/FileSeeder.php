@@ -20,7 +20,7 @@ class FileSeeder extends Seeder
      */
     public function run(?Collection $users = null): void
     {
-        $disk = Storage::disk('ftp');
+        $disk = Storage::disk('s3');
         $users ??= User::all();
 
         foreach ($users as $user) {

@@ -9,7 +9,7 @@ use Modules\Storage\Models\File;
 use Modules\Storage\Models\Folder;
 
 test('database seeder creates consistent persian user storage', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
 
     $this->seed(DatabaseSeeder::class);
 
@@ -32,15 +32,15 @@ test('database seeder creates consistent persian user storage', function () {
         }
 
         foreach ($user->files as $file) {
-            Storage::disk('ftp')->assertExists($file->path);
-            expect(Storage::disk('ftp')->size($file->path))->toBe($file->size)
+            Storage::disk('s3')->assertExists($file->path);
+            expect(Storage::disk('s3')->size($file->path))->toBe($file->size)
                 ->and($file->folder_id === null || $user->folders->contains('id', $file->folder_id))->toBeTrue();
         }
     }
 });
 
 test('individual folder and file seeders use existing users and respect quota', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $fullUser = User::factory()->create(['quota_bytes' => 0]);
 

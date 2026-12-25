@@ -14,7 +14,7 @@ test('file endpoints require authentication and verified email', function () {
 });
 
 test('upload stores the actual bytes privately and updates quota', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes' => 100, 'quota_bytes_used' => 0]);
     $folder = Folder::factory()->for($user)->create(['name' => 'اسناد']);
     $upload = UploadedFile::fake()->createWithContent('گزارش.txt', 'hello');
@@ -27,13 +27,13 @@ test('upload stores the actual bytes privately and updates quota', function () {
     $file = File::findOrFail($response->json('data.id'));
     expect($file->folder_id)->toBe($folder->id)
         ->and($user->fresh()->quota_bytes_used)->toBe(5)
-        ->and(Storage::disk('ftp')->get($file->path))->toBe('hello');
+        ->and(Storage::disk('s3')->get($file->path))->toBe('hello');
     $this->getJson('/api/v1/explorer?folder='.urlencode('اسناد'))
         ->assertOk()->assertJsonPath('data.data.0.name', 'گزارش.txt');
 });
 
 test('upload without a folder stores the file in the root and updates quota', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes' => 100, 'quota_bytes_used' => 0]);
 
     $response = $this->actingAs($user)->postJson('/api/v1/files', [
@@ -43,13 +43,13 @@ test('upload without a folder stores the file in the root and updates quota', fu
     $file = File::findOrFail($response->json('data.id'));
     expect($file->folder_id)->toBeNull()
         ->and($user->fresh()->quota_bytes_used)->toBe(5)
-        ->and(Storage::disk('ftp')->get($file->path))->toBe('hello');
+        ->and(Storage::disk('s3')->get($file->path))->toBe('hello');
 
     $this->getJson('/api/v1/explorer')->assertOk()->assertJsonPath('data.data.0.name', 'root.txt');
 });
 
 test('upload can exactly fill quota but rejects files exceeding it', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes' => 5, 'quota_bytes_used' => 0]);
 
     $this->actingAs($user)->postJson('/api/v1/files', ['file' => UploadedFile::fake()->createWithContent('first.txt', 'hello')])
@@ -58,7 +58,7 @@ test('upload can exactly fill quota but rejects files exceeding it', function ()
         ->assertUnprocessable()->assertJsonValidationErrors('file');
     expect($user->fresh()->quota_bytes_used)->toBe(5)
         ->and($user->files()->count())->toBe(1)
-        ->and(Storage::disk('ftp')->allFiles())->toHaveCount(1);
+        ->and(Storage::disk('s3')->allFiles())->toHaveCount(1);
 });
 
 test('a storage failure leaves no file record or quota usage', function () {
@@ -66,7 +66,7 @@ test('a storage failure leaves no file record or quota usage', function () {
     $disk = Mockery::mock(FilesystemAdapter::class);
     $disk->shouldReceive('putFileAs')->once()->andReturn(false);
     $disk->shouldReceive('delete')->once()->andReturn(true);
-    Storage::shouldReceive('disk')->with('ftp')->once()->andReturn($disk);
+    Storage::shouldReceive('disk')->with('s3')->once()->andReturn($disk);
 
     $this->actingAs($user)->postJson('/api/v1/files', [
         'file' => UploadedFile::fake()->createWithContent('example.txt', 'hello'),
@@ -76,7 +76,7 @@ test('a storage failure leaves no file record or quota usage', function () {
 });
 
 test('upload rejects missing quota and foreign or deleted folders', function (string $case) {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes' => 100]);
     if ($case === 'no quota') {
         $user->update(['quota_bytes' => null]);
@@ -95,14 +95,14 @@ test('upload rejects missing quota and foreign or deleted folders', function (st
 
     expect($user->fresh()->quota_bytes_used)->toBe(0)
         ->and($user->files()->count())->toBe(0)
-        ->and(Storage::disk('ftp')->allFiles())->toBeEmpty();
+        ->and(Storage::disk('s3')->allFiles())->toBeEmpty();
 })->with(['no quota', 'foreign', 'deleted']);
 
 test('users cannot access or change another user files', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $file = File::factory()->create(['name' => 'secret.txt']);
-    Storage::disk('ftp')->put($file->path, 'secret');
+    Storage::disk('s3')->put($file->path, 'secret');
     $trashed = File::factory()->create();
     $trashed->delete();
 
@@ -113,14 +113,14 @@ test('users cannot access or change another user files', function () {
     $this->postJson('/api/v1/files/'.$trashed->id.'/restore')->assertNotFound();
     $this->deleteJson('/api/v1/files/'.$trashed->id.'/permanent')->assertNotFound();
     $this->assertDatabaseHas('files', ['id' => $file->id, 'name' => 'secret.txt', 'deleted_at' => null]);
-    Storage::disk('ftp')->assertExists($file->path);
+    Storage::disk('s3')->assertExists($file->path);
 });
 
 test('owners can download files as attachments without exposing the storage path', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create();
     $file = File::factory()->for($user)->create(['name' => 'گزارش.txt']);
-    Storage::disk('ftp')->put($file->path, 'contents');
+    Storage::disk('s3')->put($file->path, 'contents');
 
     $this->actingAs($user)->getJson('/api/v1/files/'.$file->id)
         ->assertOk()->assertJsonPath('data.name', 'گزارش.txt')->assertJsonMissingPath('data.path');
@@ -148,10 +148,10 @@ test('renaming and moving validates ownership without changing quota', function 
 });
 
 test('trash and restore retain quota and bytes while excluding deleted files from explorer', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes_used' => 5]);
     $file = File::factory()->for($user)->create(['name' => 'note.txt', 'size' => 5]);
-    Storage::disk('ftp')->put($file->path, 'hello');
+    Storage::disk('s3')->put($file->path, 'hello');
 
     $this->actingAs($user)->deleteJson('/api/v1/files/'.$file->id)->assertOk();
     $this->assertSoftDeleted($file);
@@ -161,14 +161,14 @@ test('trash and restore retain quota and bytes while excluding deleted files fro
         ->assertJsonPath('meta.total', 1)->assertJsonMissingPath('data.0.path');
     $this->postJson('/api/v1/files/'.$file->id.'/restore')->assertOk();
     expect($file->fresh()->deleted_at)->toBeNull()->and($user->fresh()->quota_bytes_used)->toBe(5);
-    Storage::disk('ftp')->assertExists($file->path);
+    Storage::disk('s3')->assertExists($file->path);
 });
 
 test('permanent deletion requires trash and releases quota once', function () {
-    Storage::fake('ftp');
+    Storage::fake('s3');
     $user = User::factory()->create(['quota_bytes_used' => 5]);
     $file = File::factory()->for($user)->create(['size' => 5]);
-    Storage::disk('ftp')->put($file->path, 'hello');
+    Storage::disk('s3')->put($file->path, 'hello');
 
     $this->actingAs($user)->deleteJson('/api/v1/files/'.$file->id.'/permanent')->assertNotFound();
     $this->deleteJson('/api/v1/files/'.$file->id)->assertOk();
@@ -176,7 +176,7 @@ test('permanent deletion requires trash and releases quota once', function () {
     $this->deleteJson('/api/v1/files/'.$file->id.'/permanent')->assertNotFound();
     $this->assertDatabaseMissing('files', ['id' => $file->id]);
     expect($user->fresh()->quota_bytes_used)->toBe(0);
-    Storage::disk('ftp')->assertMissing($file->path);
+    Storage::disk('s3')->assertMissing($file->path);
 });
 
 test('failed permanent deletion retains metadata and quota', function () {
@@ -186,7 +186,7 @@ test('failed permanent deletion retains metadata and quota', function () {
     $disk = Mockery::mock(FilesystemAdapter::class);
     $disk->shouldReceive('exists')->once()->with($file->path)->andReturn(true);
     $disk->shouldReceive('delete')->once()->with($file->path)->andReturn(false);
-    Storage::shouldReceive('disk')->with('ftp')->once()->andReturn($disk);
+    Storage::shouldReceive('disk')->with('s3')->once()->andReturn($disk);
 
     $this->actingAs($user)->deleteJson('/api/v1/files/'.$file->id.'/permanent')->assertInternalServerError();
     $this->assertSoftDeleted($file);
