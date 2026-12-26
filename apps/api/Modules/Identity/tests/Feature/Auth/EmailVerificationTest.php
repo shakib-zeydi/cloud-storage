@@ -2,6 +2,7 @@
 
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Modules\Identity\Mail\QueuedVerifyEmail;
@@ -37,6 +38,20 @@ test('email is not verified with invalid hash', function () {
     $this->actingAs($user)->get($verificationUrl);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('invalid verification signatures log request diagnostics without the link', function () {
+    $user = User::factory()->unverified()->create();
+
+    Log::shouldReceive('info')->once()->with('Email verification request diagnostics', Mockery::on(
+        fn (array $context) => array_keys($context) === [
+            'scheme', 'host', 'forwarded_proto', 'forwarded_host', 'remote_addr',
+        ] && $context['scheme'] === 'http' && $context['host'] === 'example.test'
+    ));
+
+    $this->actingAs($user)
+        ->get('http://example.test/verify-email/'.$user->id.'/hash?signature=invalid')
+        ->assertForbidden();
 });
 
 test('verified users receive a json response without another verification email', function () {
