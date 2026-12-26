@@ -16,7 +16,6 @@
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
-        "league/flysystem-ftp": "^3.0",
         "morilog/jalali": "3.*",
         "nwidart/laravel-modules": "^13.7",
         "opcodesio/log-viewer": "^3.24"
