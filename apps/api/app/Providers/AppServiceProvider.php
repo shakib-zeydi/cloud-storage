@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -24,16 +25,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        LogViewer::auth(function (Request $request) {
-            return $request->user() && $request->user()->email === 'shakibzeidi317@gmail.com';
-        });
-
-        Gate::define('viewApiDocs', function (User $user) {
-            return $user->email === 'shakibzeidi317@gmail.com';
-        });
-
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        LogViewer::auth(function (Request $request) {
+            abort_unless($request->user()?->is_admin, 404);
+            return true;
+        });
+
+        Gate::define('viewApiDocs', function (?User $user) {
+            return $user?->is_admin ? Response::allow() : Response::denyAsNotFound();
+        });
     }
 }

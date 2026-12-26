@@ -19,6 +19,7 @@ use Modules\Identity\Mail\QueuedVerifyEmail;
     'email',
     'email_verified_at',
     'password',
+    'is_admin',
     'quota_bytes',
     'quota_bytes_used',
     'google_id',
@@ -43,6 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
             'quota_bytes' => 'integer',
             'quota_bytes_used' => 'integer',
         ];
